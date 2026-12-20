@@ -1,0 +1,585 @@
+diff --git a/crates/xara/src/audio/coreaudio.rs b/crates/xara/src/audio/coreaudio.rs
+index 0d0bc44..c13e4c7 100644
+--- a/crates/xara/src/audio/coreaudio.rs
++++ b/crates/xara/src/audio/coreaudio.rs
+@@ -6,7 +6,7 @@ use std::thread;
+ use std::time::{Duration, Instant};
+ 
+ use super::coreaudio_ffi::{
+-    self as ffi, AudioQueue, Capture, DeviceInfo, Playback, StreamFormat, TRANSPORT_AGGREGATE, TRANSPORT_VIRTUAL,
++    self as ffi, AudioQueue, Capture, DeviceInfo, HalInput, HalOutput, Playback, StreamFormat, TRANSPORT_AGGREGATE, TRANSPORT_VIRTUAL,
+ };
+ use super::ratematch::{Queue, TxBuffer};
+ use super::{Audio, BLOCK, DeviceList, IO_TIMEOUT, Path, RATE, Report, capture_only, remaining};
+@@ -197,7 +197,7 @@ pub fn check(playback: &str, radio: bool) -> io::Result<()> {
+ 
+ pub struct CoreAudioIo {
+     shared: Arc<Shared>,
+-    _rec: AudioQueue<Shared>,
++    _rec: Rec,
+     rec_id: u32,
+     rec_latency: usize,
+     capture: String,
+@@ -205,8 +205,44 @@ pub struct CoreAudioIo {
+     play: Option<Play>,
+ }
+ 
++/// Capture path: AudioQueue (default) or the HAL output unit. Set XARA_COREAUDIO_CAPTURE=hal
++/// to go straight to the HAL unit, or =queue to never fall back.
++enum Rec {
++    Queue(#[allow(dead_code)] AudioQueue<Shared>),
++    Hal(#[allow(dead_code)] HalInput<Shared>),
++}
++
++const CAPTURE_ENV: &str = "XARA_COREAUDIO_CAPTURE";
++
++fn open_hal(capture: &str, dev: &DeviceInfo, shared: &Arc<Shared>) -> io::Result<Rec> {
++    let hal = HalInput::start(dev, RATE, shared.clone()).map_err(on("capture", capture))?;
++    say!(
++        "coreaudio capture {capture:?}: using AUHAL{}",
++        if hal.device_rate_converted() { format!(" (device {} Hz resampled to {RATE})", dev.rate) } else { String::new() }
++    );
++    Ok(Rec::Hal(hal))
++}
++
++/// Playback path: AudioQueue (default) or the HAL output unit (XARA_COREAUDIO_PLAYBACK=hal, used
++/// only when the device runs at 48 kHz, since the HAL unit does not convert rates).
++enum Out {
++    Queue(AudioQueue<Shared>),
++    Hal(HalOutput<Shared>),
++}
++
++impl Out {
++    fn start(&self) -> io::Result<()> {
++        match self {
++            Out::Queue(q) => q.start(),
++            Out::Hal(h) => h.start(),
++        }
++    }
++}
++
++const PLAYBACK_ENV: &str = "XARA_COREAUDIO_PLAYBACK";
++
+ struct Play {
+-    q: AudioQueue<Shared>,
++    q: Out,
+     id: u32,
+     buffers: usize,
+     latency: usize,
+@@ -236,8 +272,12 @@ impl CoreAudioIo {
+         let _opening = Opening::watch();
+         let shared = Arc::new(Shared::new());
+         let fmt = StreamFormat::s16_mono(RATE);
+-        let rec =
+-            AudioQueue::input(&fmt, rec_dev, shared.clone(), RX_BUFFERS, BLOCK).map_err(on("capture", capture))?;
++        let mode = std::env::var(CAPTURE_ENV).unwrap_or_default();
++        let queue = if mode == "hal" {
++            None
++        } else {
++            Some(AudioQueue::input(&fmt, rec_dev, shared.clone(), RX_BUFFERS, BLOCK).map_err(on("capture", capture))?)
++        };
+         let play = playback
+             .map(|(name, d, buf)| {
+                 let (n, latency) = (tx_buffers(d), scaled(d, d.out_latency));
+@@ -249,8 +289,17 @@ impl CoreAudioIo {
+                 if d.outputs > 2 {
+                     info!("coreaudio playback {name:?}: {} channels, using channel 1", d.outputs);
+                 }
++                let hal = std::env::var(PLAYBACK_ENV).is_ok_and(|v| v == "hal");
++                let q = if hal && (d.rate - f64::from(RATE)).abs() < 0.5 {
++                    Out::Hal(HalOutput::new(d, RATE, shared.clone()).map_err(on("playback", name))?)
++                } else {
++                    if hal {
++                        say!("coreaudio playback {name:?}: device at {} Hz, AUHAL needs {RATE}; using AudioQueue", d.rate);
++                    }
++                    Out::Queue(AudioQueue::output(&fmt, d, shared.clone(), n, BLOCK).map_err(on("playback", name))?)
++                };
+                 Ok::<_, io::Error>(Play {
+-                    q: AudioQueue::output(&fmt, d, shared.clone(), n, BLOCK).map_err(on("playback", name))?,
++                    q,
+                     id: d.id,
+                     buffers: n,
+                     latency,
+@@ -260,7 +309,18 @@ impl CoreAudioIo {
+                 })
+             })
+             .transpose()?;
+-        rec.start().map_err(on("capture", capture))?;
++        let rec = match queue {
++            None => open_hal(capture, rec_dev, &shared)?,
++            Some(q) => match q.start() {
++                Ok(()) => Rec::Queue(q),
++                Err(e) if mode != "queue" => {
++                    say!("coreaudio capture {capture:?}: AudioQueue would not start ({e}); switching to AUHAL");
++                    drop(q);
++                    open_hal(capture, rec_dev, &shared)?
++                }
++                Err(e) => return Err(on("capture", capture)(e)),
++            },
++        };
+         if let Some(p) = &play {
+             p.q.start().map_err(on("playback", &p.name))?;
+         }
+diff --git a/crates/xara/src/audio/coreaudio_ffi.rs b/crates/xara/src/audio/coreaudio_ffi.rs
+index c53ff7a..e04a558 100644
+--- a/crates/xara/src/audio/coreaudio_ffi.rs
++++ b/crates/xara/src/audio/coreaudio_ffi.rs
+@@ -1,8 +1,10 @@
++use std::cell::UnsafeCell;
+ use std::ffi::c_void;
+ use std::io;
+ use std::ptr::{null, null_mut};
+ use std::slice;
+ use std::sync::Arc;
++use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
+ 
+ use crate::cf::Cf;
+ 
+@@ -41,6 +43,22 @@ const PCM_PACKED: u32 = 1 << 3;
+ const QUEUE_CURRENT_DEVICE: u32 = fourcc(b"aqcd");
+ const QUEUE_CHANNEL_ASSIGNMENTS: u32 = fourcc(b"aqca");
+ 
++// AUHAL (kAudioUnitSubType_HALOutput) used for capture when AudioQueue input will not start.
++const UNIT_TYPE_OUTPUT: u32 = fourcc(b"auou");
++const UNIT_SUBTYPE_HAL: u32 = fourcc(b"ahal");
++const UNIT_MANUFACTURER_APPLE: u32 = fourcc(b"appl");
++const UNIT_SCOPE_GLOBAL: u32 = 0;
++const UNIT_SCOPE_INPUT: u32 = 1;
++const UNIT_SCOPE_OUTPUT: u32 = 2;
++const UNIT_STREAM_FORMAT: u32 = 8;
++const UNIT_MAX_FRAMES: u32 = 14;
++const UNIT_RENDER_CALLBACK: u32 = 23;
++const OUTPUT_CURRENT_DEVICE: u32 = 2000;
++const OUTPUT_ENABLE_IO: u32 = 2003;
++const OUTPUT_INPUT_CALLBACK: u32 = 2005;
++const HAL_BUS_OUTPUT: u32 = 0;
++const HAL_BUS_INPUT: u32 = 1;
++
+ #[repr(C)]
+ struct PropertyAddress {
+     selector: u32,
+@@ -94,6 +112,37 @@ struct QueueBuffer {
+     _desc_count: u32,
+ }
+ 
++#[repr(C)]
++struct ComponentDescription {
++    kind: u32,
++    sub_type: u32,
++    manufacturer: u32,
++    flags: u32,
++    flags_mask: u32,
++}
++
++#[repr(C)]
++struct RenderCallback {
++    proc_: RenderCb,
++    refcon: *mut c_void,
++}
++
++#[repr(C)]
++struct AudioBuffer {
++    channels: u32,
++    bytes: u32,
++    data: *mut c_void,
++}
++
++#[repr(C)]
++struct AudioBufferList {
++    count: u32,
++    buffers: [AudioBuffer; 1],
++}
++
++type UnitRef = *mut c_void;
++type RenderCb = extern "C" fn(*mut c_void, *mut u32, *const c_void, u32, u32, *mut AudioBufferList) -> OsStatus;
++
+ type InputCb = extern "C" fn(*mut c_void, QueueRef, *mut QueueBuffer, *const c_void, u32, *const c_void);
+ type OutputCb = extern "C" fn(*mut c_void, QueueRef, *mut QueueBuffer);
+ 
+@@ -141,6 +190,25 @@ unsafe extern "C" {
+     fn AudioQueueSetProperty(q: QueueRef, id: u32, data: *const c_void, size: u32) -> OsStatus;
+     fn AudioQueueStart(q: QueueRef, at: *const c_void) -> OsStatus;
+     fn AudioQueueDispose(q: QueueRef, immediate: u8) -> OsStatus;
++    fn AudioComponentFindNext(after: *mut c_void, desc: *const ComponentDescription) -> *mut c_void;
++    fn AudioComponentInstanceNew(comp: *mut c_void, out: *mut UnitRef) -> OsStatus;
++    fn AudioComponentInstanceDispose(unit: UnitRef) -> OsStatus;
++    fn AudioUnitSetProperty(unit: UnitRef, id: u32, scope: u32, element: u32, data: *const c_void, size: u32)
++    -> OsStatus;
++    fn AudioUnitGetProperty(unit: UnitRef, id: u32, scope: u32, element: u32, data: *mut c_void, size: *mut u32)
++    -> OsStatus;
++    fn AudioUnitInitialize(unit: UnitRef) -> OsStatus;
++    fn AudioUnitUninitialize(unit: UnitRef) -> OsStatus;
++    fn AudioUnitRender(
++        unit: UnitRef,
++        flags: *mut u32,
++        time: *const c_void,
++        bus: u32,
++        frames: u32,
++        data: *mut AudioBufferList,
++    ) -> OsStatus;
++    fn AudioOutputUnitStart(unit: UnitRef) -> OsStatus;
++    fn AudioOutputUnitStop(unit: UnitRef) -> OsStatus;
+ }
+ 
+ fn status(what: &str, s: OsStatus) -> io::Result<()> {
+@@ -401,3 +469,360 @@ impl<T: Playback> AudioQueue<T> {
+         Ok(q)
+     }
+ }
++
++/// Linear resampler from the device rate to the modem rate, for AUHAL capture (which does
++/// not convert sample rates). Sample k of the virtual stream is prev for k = 0 and x[k - 1] after.
++struct Linear {
++    step: f64,
++    t: f64,
++    prev: i16,
++}
++
++impl Linear {
++    fn new(from: f64, to: f64) -> Self {
++        Self { step: from / to, t: 0.0, prev: 0 }
++    }
++
++    fn run(&mut self, x: &[i16], out: &mut Vec<i16>) {
++        out.clear();
++        let Some(&last) = x.last() else { return };
++        let n = x.len() as f64;
++        let at = |k: usize| if k == 0 { self.prev } else { x[k - 1] };
++        while self.t < n {
++            let i = self.t as usize;
++            let f = self.t - i as f64;
++            let (a, b) = (f64::from(at(i)), f64::from(at(i + 1)));
++            out.push((a + (b - a) * f).round().clamp(-32768.0, 32767.0) as i16);
++            self.t += self.step;
++        }
++        self.t -= n;
++        self.prev = last;
++    }
++}
++
++struct HalContext<T> {
++    unit: UnitRef,
++    user: Arc<T>,
++    /// Diagnostics, reported when the capture closes: callbacks, samples delivered, render errors.
++    calls: AtomicU64,
++    samples: AtomicU64,
++    errors: AtomicU64,
++    first_error: AtomicI32,
++    /// Touched only on the device's IO thread, one callback at a time.
++    buf: UnsafeCell<(Vec<i16>, Vec<i16>, Option<Linear>)>,
++}
++
++// SAFETY: buf is used only by the AUHAL input callback, which CoreAudio never runs concurrently.
++unsafe impl<T: Sync> Sync for HalContext<T> {}
++
++extern "C" fn hal_captured<T: Capture>(
++    refcon: *mut c_void,
++    flags: *mut u32,
++    time: *const c_void,
++    bus: u32,
++    frames: u32,
++    _: *mut AudioBufferList,
++) -> OsStatus {
++    // SAFETY: refcon is the HalContext that the HalInput keeps alive until the unit is disposed.
++    let ctx = unsafe { &*refcon.cast::<HalContext<T>>() };
++    // SAFETY: see HalContext::buf.
++    let (raw, conv, linear) = unsafe { &mut *ctx.buf.get() };
++    if raw.len() < frames as usize {
++        raw.resize(frames as usize, 0);
++    }
++    let mut list = AudioBufferList {
++        count: 1,
++        buffers: [AudioBuffer { channels: 1, bytes: frames * 2, data: raw.as_mut_ptr().cast() }],
++    };
++    // SAFETY: the unit is live and list points at frames samples of writable memory.
++    let s = unsafe { AudioUnitRender(ctx.unit, flags, time, bus, frames, &mut list) };
++    ctx.calls.fetch_add(1, Ordering::Relaxed);
++    if s != 0 {
++        if ctx.errors.fetch_add(1, Ordering::Relaxed) == 0 {
++            ctx.first_error.store(s, Ordering::Relaxed);
++        }
++        ctx.user.rx_lost();
++        return s;
++    }
++    let got = (list.buffers[0].bytes as usize / 2).min(raw.len());
++    ctx.samples.fetch_add(got as u64, Ordering::Relaxed);
++    match linear {
++        Some(l) => {
++            l.run(&raw[..got], conv);
++            ctx.user.captured(conv);
++        }
++        None => ctx.user.captured(&raw[..got]),
++    }
++    0
++}
++
++/// Capture through the HAL output unit (the path most other macOS audio programs use).
++pub struct HalInput<T> {
++    unit: UnitRef,
++    ctx: Box<HalContext<T>>,
++}
++
++impl<T> Drop for HalInput<T> {
++    fn drop(&mut self) {
++        // SAFETY: the unit is ours; once stopped and disposed no callback can touch ctx any more.
++        unsafe {
++            AudioOutputUnitStop(self.unit);
++            AudioUnitUninitialize(self.unit);
++            AudioComponentInstanceDispose(self.unit);
++        }
++        let c = &self.ctx;
++        say!(
++            "coreaudio AUHAL capture closed: {} callbacks, {} samples, {} render errors (first {})",
++            c.calls.load(Ordering::Relaxed),
++            c.samples.load(Ordering::Relaxed),
++            c.errors.load(Ordering::Relaxed),
++            c.first_error.load(Ordering::Relaxed)
++        );
++    }
++}
++
++impl<T: Capture> HalInput<T> {
++    /// Opens and starts capture from device at rate (mono, 16-bit, first channel).
++    pub fn start(device: &DeviceInfo, rate: u32, user: Arc<T>) -> io::Result<Self> {
++        let desc = ComponentDescription {
++            kind: UNIT_TYPE_OUTPUT,
++            sub_type: UNIT_SUBTYPE_HAL,
++            manufacturer: UNIT_MANUFACTURER_APPLE,
++            flags: 0,
++            flags_mask: 0,
++        };
++        // SAFETY: desc outlives the call.
++        let comp = unsafe { AudioComponentFindNext(null_mut(), &desc) };
++        if comp.is_null() {
++            return Err(io::Error::other("AUHAL: no HAL output unit"));
++        }
++        let mut unit = null_mut();
++        // SAFETY: comp is a component found above; unit is writable.
++        status("AudioComponentInstanceNew", unsafe { AudioComponentInstanceNew(comp, &mut unit) })?;
++        let ctx = Box::new(HalContext {
++            unit,
++            user,
++            calls: AtomicU64::new(0),
++            samples: AtomicU64::new(0),
++            errors: AtomicU64::new(0),
++            first_error: AtomicI32::new(0),
++            buf: UnsafeCell::new((Vec::new(), Vec::new(), None)),
++        });
++        let hal = Self { unit, ctx };
++        hal.set("enable input", OUTPUT_ENABLE_IO, UNIT_SCOPE_INPUT, HAL_BUS_INPUT, &1u32)?;
++        hal.set("disable output", OUTPUT_ENABLE_IO, UNIT_SCOPE_OUTPUT, HAL_BUS_OUTPUT, &0u32)?;
++        hal.set("selecting device", OUTPUT_CURRENT_DEVICE, UNIT_SCOPE_GLOBAL, HAL_BUS_OUTPUT, &device.id)?;
++        let mut hw = StreamFormat::s16_mono(rate);
++        let mut size = size_of::<StreamFormat>() as u32;
++        // SAFETY: the unit is live and hw has room for size bytes.
++        status("AUHAL device format", unsafe {
++            AudioUnitGetProperty(
++                unit,
++                UNIT_STREAM_FORMAT,
++                UNIT_SCOPE_INPUT,
++                HAL_BUS_INPUT,
++                (&raw mut hw).cast(),
++                &mut size,
++            )
++        })?;
++        let device_rate = if hw.sample_rate > 0.0 { hw.sample_rate } else { f64::from(rate) };
++        let client = StreamFormat::s16_mono(device_rate.round() as u32);
++        let client = StreamFormat { sample_rate: device_rate, ..client };
++        say!(
++            "coreaudio AUHAL capture {:?}: device {} Hz, {} channel(s); reading channel 1 as mono",
++            device.name, device_rate, hw.channels_per_frame
++        );
++        hal.set("client format", UNIT_STREAM_FORMAT, UNIT_SCOPE_OUTPUT, HAL_BUS_INPUT, &client)?;
++        let mut max = 0u32;
++        let mut size = 4u32;
++        // SAFETY: the unit is live and max has room for 4 bytes.
++        let _ = unsafe {
++            AudioUnitGetProperty(unit, UNIT_MAX_FRAMES, UNIT_SCOPE_GLOBAL, 0, (&raw mut max).cast(), &mut size)
++        };
++        {
++            // SAFETY: the unit is not running yet, so no callback is using buf.
++            let (raw, conv, linear) = unsafe { &mut *hal.ctx.buf.get() };
++            let frames = (max as usize).max(4096);
++            raw.resize(frames, 0);
++            conv.reserve(2 * frames);
++            if (device_rate - f64::from(rate)).abs() > 0.5 {
++                *linear = Some(Linear::new(device_rate, f64::from(rate)));
++            }
++        }
++        let cb = RenderCallback {
++            proc_: hal_captured::<T>,
++            refcon: (&raw const *hal.ctx).cast_mut().cast(),
++        };
++        hal.set("input callback", OUTPUT_INPUT_CALLBACK, UNIT_SCOPE_GLOBAL, HAL_BUS_OUTPUT, &cb)?;
++        // SAFETY: the unit is fully configured.
++        status("AudioUnitInitialize", unsafe { AudioUnitInitialize(unit) })?;
++        // SAFETY: the unit is initialized; callbacks use ctx, which lives as long as hal.
++        status("AudioOutputUnitStart", unsafe { AudioOutputUnitStart(unit) })?;
++        Ok(hal)
++    }
++
++    pub fn device_rate_converted(&self) -> bool {
++        // SAFETY: read once after start; the callback never replaces the resampler.
++        unsafe { (*self.ctx.buf.get()).2.is_some() }
++    }
++
++    fn set<V>(&self, what: &str, id: u32, scope: u32, element: u32, v: &V) -> io::Result<()> {
++        // SAFETY: the unit is live and v is a plain value of the size the property expects.
++        status(&format!("AUHAL {what}"), unsafe {
++            AudioUnitSetProperty(self.unit, id, scope, element, (v as *const V).cast(), size_of::<V>() as u32)
++        })
++    }
++}
++
++struct HalOutContext<T> {
++    user: Arc<T>,
++    channels: usize,
++    calls: AtomicU64,
++    /// Touched only on the device's IO thread: mono scratch and frames handed out last time.
++    buf: UnsafeCell<(Vec<i16>, usize)>,
++}
++
++// SAFETY: buf is used only by the AUHAL render callback, which CoreAudio never runs concurrently.
++unsafe impl<T: Sync> Sync for HalOutContext<T> {}
++
++extern "C" fn hal_render<T: Playback>(
++    refcon: *mut c_void,
++    _: *mut u32,
++    _: *const c_void,
++    _: u32,
++    frames: u32,
++    data: *mut AudioBufferList,
++) -> OsStatus {
++    // SAFETY: refcon is the HalOutContext that the HalOutput keeps alive until the unit is disposed.
++    let ctx = unsafe { &*refcon.cast::<HalOutContext<T>>() };
++    // SAFETY: see HalOutContext::buf.
++    let (mono, last) = unsafe { &mut *ctx.buf.get() };
++    let n = frames as usize;
++    if mono.len() < n {
++        mono.resize(n, 0);
++    }
++    // The previous callback's frames have gone to the device by now.
++    ctx.user.refill(*last, &mut mono[..n]);
++    *last = n;
++    ctx.calls.fetch_add(1, Ordering::Relaxed);
++    if data.is_null() {
++        return 0;
++    }
++    // SAFETY: CoreAudio hands us a buffer list for this cycle in the client format we set.
++    let list = unsafe { &mut *data };
++    if list.count == 0 {
++        return 0;
++    }
++    let b = &mut list.buffers[0];
++    let room = b.bytes as usize / 2;
++    // SAFETY: data holds bytes bytes of writable interleaved s16 samples.
++    let out = unsafe { slice::from_raw_parts_mut(b.data.cast::<i16>(), room) };
++    let ch = ctx.channels;
++    for (i, frame) in out.chunks_mut(ch).enumerate() {
++        frame.fill(mono.get(i).copied().unwrap_or(0));
++    }
++    0
++}
++
++/// Playback through the HAL output unit, at the device rate (callers make sure it is 48 kHz).
++pub struct HalOutput<T> {
++    unit: UnitRef,
++    ctx: Box<HalOutContext<T>>,
++}
++
++impl<T> Drop for HalOutput<T> {
++    fn drop(&mut self) {
++        // SAFETY: the unit is ours; once stopped and disposed no callback can touch ctx any more.
++        unsafe {
++            AudioOutputUnitStop(self.unit);
++            AudioUnitUninitialize(self.unit);
++            AudioComponentInstanceDispose(self.unit);
++        }
++        say!("coreaudio AUHAL playback closed: {} callbacks", self.ctx.calls.load(Ordering::Relaxed));
++    }
++}
++
++impl<T: Playback> HalOutput<T> {
++    /// Sets up (but does not start) mono playback into the device's first channels.
++    pub fn new(device: &DeviceInfo, rate: u32, user: Arc<T>) -> io::Result<Self> {
++        let desc = ComponentDescription {
++            kind: UNIT_TYPE_OUTPUT,
++            sub_type: UNIT_SUBTYPE_HAL,
++            manufacturer: UNIT_MANUFACTURER_APPLE,
++            flags: 0,
++            flags_mask: 0,
++        };
++        // SAFETY: desc outlives the call.
++        let comp = unsafe { AudioComponentFindNext(null_mut(), &desc) };
++        if comp.is_null() {
++            return Err(io::Error::other("AUHAL: no HAL output unit"));
++        }
++        let mut unit = null_mut();
++        // SAFETY: comp is a component found above; unit is writable.
++        status("AudioComponentInstanceNew", unsafe { AudioComponentInstanceNew(comp, &mut unit) })?;
++        let channels = device.outputs.clamp(1, 2) as usize;
++        let ctx = Box::new(HalOutContext {
++            user,
++            channels,
++            calls: AtomicU64::new(0),
++            buf: UnsafeCell::new((Vec::new(), 0)),
++        });
++        let hal = Self { unit, ctx };
++        hal.set("selecting device", OUTPUT_CURRENT_DEVICE, UNIT_SCOPE_GLOBAL, HAL_BUS_OUTPUT, &device.id)?;
++        let mut client = StreamFormat::s16_mono(rate);
++        client.channels_per_frame = channels as u32;
++        client.bytes_per_frame = 2 * channels as u32;
++        client.bytes_per_packet = client.bytes_per_frame;
++        hal.set("client format", UNIT_STREAM_FORMAT, UNIT_SCOPE_INPUT, HAL_BUS_OUTPUT, &client)?;
++        {
++            // SAFETY: the unit is not running yet, so no callback is using buf.
++            let (mono, _) = unsafe { &mut *hal.ctx.buf.get() };
++            mono.resize(8192, 0);
++        }
++        let cb = RenderCallback {
++            proc_: hal_render::<T>,
++            refcon: (&raw const *hal.ctx).cast_mut().cast(),
++        };
++        hal.set("render callback", UNIT_RENDER_CALLBACK, UNIT_SCOPE_INPUT, HAL_BUS_OUTPUT, &cb)?;
++        // SAFETY: the unit is fully configured.
++        status("AudioUnitInitialize", unsafe { AudioUnitInitialize(unit) })?;
++        say!(
++            "coreaudio AUHAL playback {:?}: {} Hz, mono into {channels} channel(s)",
++            device.name, rate
++        );
++        Ok(hal)
++    }
++
++    pub fn start(&self) -> io::Result<()> {
++        // SAFETY: the unit is initialized; callbacks use ctx, which lives as long as self.
++        status("AudioOutputUnitStart", unsafe { AudioOutputUnitStart(self.unit) })
++    }
++
++    fn set<V>(&self, what: &str, id: u32, scope: u32, element: u32, v: &V) -> io::Result<()> {
++        // SAFETY: the unit is live and v is a plain value of the size the property expects.
++        status(&format!("AUHAL {what}"), unsafe {
++            AudioUnitSetProperty(self.unit, id, scope, element, (v as *const V).cast(), size_of::<V>() as u32)
++        })
++    }
++}
++
++#[cfg(test)]
++mod hal_tests {
++    use super::Linear;
++
++    #[test]
++    fn linear_keeps_length_and_ramp() {
++        let mut l = Linear::new(44100.0, 48000.0);
++        let x: Vec<i16> = (0..441).map(|i| i as i16 * 10).collect();
++        let mut out = Vec::new();
++        let mut total = 0;
++        for _ in 0..100 {
++            l.run(&x, &mut out);
++            total += out.len();
++        }
++        assert!((total as i64 - 48000).abs() <= 1, "{total}");
++        let mut l = Linear::new(48000.0, 48000.0);
++        l.run(&[5, 6, 7], &mut out);
++        assert_eq!(out, [0, 5, 6]);
++    }
++}
