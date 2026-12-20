@@ -11,6 +11,22 @@ radio control and VOACAP for path predictions — so a user installs one `.dmg`
 and only enters a Winlink account.
 
 > Screenshots: see the [wiki](../../wiki).
+>
+>
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 39" src="https://github.com/user-attachments/assets/625fd4f8-701f-4758-8ac3-a5991ee71269" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 16" src="https://github.com/user-attachments/assets/657f0d40-5ef0-46d7-bbec-a0ce60c883ad" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 20" src="https://github.com/user-attachments/assets/4b49308a-40ca-4806-a17e-a49f0d54d8e3" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 25" src="https://github.com/user-attachments/assets/3b70136e-78e9-4bda-95d5-d8f6f1d9ceec" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 30" src="https://github.com/user-attachments/assets/084da934-d2be-4168-a322-9c43c1e03af9" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 33" src="https://github.com/user-attachments/assets/205d1d66-c8cb-44ba-bb7f-91738ba295c4" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 42" src="https://github.com/user-attachments/assets/1c32af88-8104-4a1f-936a-c95b7c4ab4da" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 45" src="https://github.com/user-attachments/assets/2b419b9c-4c09-4bed-94b1-4018b7dca51c" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 49" src="https://github.com/user-attachments/assets/35bc94ff-537b-498f-8ea9-5995d1d5607a" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 52" src="https://github.com/user-attachments/assets/bcdd350c-4493-4934-b56c-ec90eda2ee59" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 55" src="https://github.com/user-attachments/assets/b3a10f0f-9404-4e3a-bb93-5e289b57f829" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 59" src="https://github.com/user-attachments/assets/f9ba3a5c-e2fc-4ee1-a9d5-74bef2337b47" />
+<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 03 03" src="https://github.com/user-attachments/assets/1bf7718f-8254-4914-b6d5-4f0e1a4d4079" />
+
 
 ## Features
 
