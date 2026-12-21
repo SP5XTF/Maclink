@@ -51,7 +51,7 @@ struct MaclinkApp: App {
         WindowGroup("Maclink") {
             ContentView()
                 .environmentObject(model)
-                .frame(minWidth: 1000, minHeight: 640)
+                .frame(minWidth: 1060, minHeight: 640)
                 .onAppear {
                     appDelegate.model = model
                     NSApp.setActivationPolicy(.regular)

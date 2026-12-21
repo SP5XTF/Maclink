@@ -48,6 +48,8 @@ struct StationsView: View {
             HStack {
                 Text(L("Stacje RMS (%@)", listTitle))
                     .font(.headline)
+                    .lineLimit(1)
+                    .fixedSize()
                 Picker("", selection: Binding(
                     get: { model.settings.band },
                     set: { value in Task { @MainActor in model.settings.band = value } }
@@ -88,14 +90,6 @@ struct StationsView: View {
                     ProgressView().controlSize(.small)
                 }
                 Spacer()
-                Picker("", selection: $model.networkMode) {
-                    Text(ConnectMode.winlink.title).tag(ConnectMode.winlink)
-                    Text(ConnectMode.radioOnly.title).tag(ConnectMode.radioOnly)
-                }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .frame(width: 290)
-                .help(L("Radio-only: poczta przez sieć bramek Hybrid, bez internetu po stronie bramki. Działa tylko z bramkami Hybrid i znakiem bez SSID."))
                 Toggle(L("Mapa"), isOn: $showMap)
                     .toggleStyle(.switch)
                     .controlSize(.small)
@@ -134,6 +128,14 @@ struct StationsView: View {
                     savedSort = key.rawValue
                     savedReverse = StationSortKey.isReversed(sortOrder, for: key)
                 }
+                Picker("", selection: $model.networkMode) {
+                    Text(ConnectMode.winlink.title).tag(ConnectMode.winlink)
+                    Text(ConnectMode.radioOnly.title).tag(ConnectMode.radioOnly)
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .fixedSize()
+                .help(L("Radio-only: poczta przez sieć bramek Hybrid, bez internetu po stronie bramki. Działa tylko z bramkami Hybrid i znakiem bez SSID."))
                 Spacer()
                 Text(L("%ld bramek", list.count))
                     .font(.caption)
@@ -215,7 +217,7 @@ struct StationsView: View {
                         if sortKey != key { sortKey = key }
                     }
                 }
-                .frame(minWidth: 520)
+                .frame(minWidth: 470)
                 .sheet(item: $fmTarget) { target in
                     FMChannelEditor(target: target).environmentObject(model)
                 }
@@ -228,7 +230,7 @@ struct StationsView: View {
                             StationDetails(station: station)
                         }
                     }
-                    .frame(minWidth: 300, idealWidth: 380)
+                    .frame(minWidth: 280, idealWidth: 380)
                 }
             }
 

@@ -1,5 +1,23 @@
 # Changelog / Historia zmian
 
+## 1.11.5 — 2026-12-21
+
+- Fix connections failing after a single attempt on some radios (seen on Icom
+  IC-705): the ALC/SWR meter polling added in 1.10.6 shared the session's
+  rigctld with the modem's PTT, and on half-duplex CI-V radios the concurrent
+  CAT reads collided with the PTT command (rig rejects with RPRT -9, or the
+  socket returns os error 35), which made the modem abort the call. ALC/SWR is
+  now polled only during band preview, not during Winlink/P2P/chat sessions. /
+  Poprawka: zrywane połączenia po jednej próbie (Icom) z powodu kolizji odczytu
+  ALC/SWR z PTT na tym samym serwerze CAT.
+
+## 1.11.4 — 2026-12-21
+
+- RMS stations toolbar fits at the minimum window size: the “Stacje RMS (…)”
+  title no longer wraps one letter per line, the wide Winlink/Radio-only switch
+  moved to the second row, and the minimum window width grew a little. / Pasek
+  Stacji RMS mieści się przy minimalnym rozmiarze okna.
+
 ## 1.11.3 — 2026-12-21
 
 - Winlink program key for the gateway-list-over-the-air feature can be baked

@@ -797,6 +797,12 @@ extension AppModel {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 guard let self, self.xaraRunning else { return }
+                // Mierniki ALC/SWR odpytujemy tylko w podglądzie pasma. W czasie sesji,
+                // nasłuchu P2P i czatu modem szybko przełącza PTT przez ten sam serwer CAT;
+                // równoległe odczyty ALC/SWR potrafią kolidować z komendą PTT (zwłaszcza na
+                // Icom CI-V, który jest półdupleksowy) — radio odrzuca PTT (RPRT -9) albo gniazdo
+                // się zatyka (os error 35), xara przerywa, a połączenie pada po jednej próbie.
+                guard !self.sessionActive, !self.p2pListening, !self.chatActive else { continue }
                 let transmitting = self.modem.ptt || (self.monitor.telemetry?.ptt ?? false)
                 guard transmitting else { continue }
                 let client = self.rig
