@@ -25,8 +25,9 @@ Skrypt pobiera i buduje przypięte wersje:
 
 - **XaraNext** jest ustawiany na przypięty commit (`checkout -f`, lokalne
   zmiany w `~/xaranext` są odrzucane), potem nakładane są łatki
-  z `xara-patches/`. Obecna łatka dodaje ścieżkę dźwięku AUHAL, używaną tylko
-  wtedy, gdy AudioQueue nie działa.
+  z `xara-patches/`. Obecna łatka dodaje ścieżkę dźwięku AUHAL (używaną tylko
+  wtedy, gdy AudioQueue nie działa) i sprawia, że PTT przez rigctld ponawia
+  chwilowy błąd CAT, zamiast od razu zrywać połączenie.
 - **ardopcf** sam nie obsługuje dźwięku na macOS: `ardop-macos/` zawiera
   `MacSound.c` (jego warstwa ALSA przeniesiona na miniaudio/CoreAudio) i małą
   nakładkę na miniaudio. PTT obsługuje Pat przez serwer CAT Maclinka.

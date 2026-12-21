@@ -25,7 +25,7 @@ The script fetches and builds pinned versions:
 
 - **XaraNext** is checked out at the pinned commit (`checkout -f`, local changes
   in `~/xaranext` are discarded) and every patch in `xara-patches/` is applied.
-  The current patch adds an AUHAL audio path used only when AudioQueue fails.
+  The current patch adds an AUHAL audio path (used only when AudioQueue fails) and makes rigctld PTT retry a transient CAT hiccup instead of aborting the call.
 - **ardopcf** has no macOS audio of its own: `ardop-macos/` contains
   `MacSound.c` (its ALSA layer moved to miniaudio/CoreAudio) and a small
   miniaudio wrapper. PTT is done by Pat through Maclink's CAT server.

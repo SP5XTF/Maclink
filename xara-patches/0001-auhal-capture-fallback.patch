@@ -583,3 +583,57 @@ index c53ff7a..e04a558 100644
 +        assert_eq!(out, [0, 5, 6]);
 +    }
 +}
+diff --git a/crates/xara/src/ptt.rs b/crates/xara/src/ptt.rs
+index 1877313..079043e 100644
+--- a/crates/xara/src/ptt.rs
++++ b/crates/xara/src/ptt.rs
+@@ -244,12 +244,45 @@ impl Rigctld {
+ }
+ 
+ impl Ptt for Rigctld {
++    // A single hiccup on the CAT link (rigctld stalled on a slow/half-duplex rig, so the
++    // socket read/write times out as WouldBlock, or the rig momentarily rejects with RPRT -9)
++    // should not abort the whole call. Reconnect and retry a few times before giving up; this
++    // matters most for PTT-off, where we want the rig to unkey even if the first try is lost.
+     fn set(&mut self, on: bool) -> io::Result<()> {
+-        let l = self.exchange(if on { b"T 1\n" } else { b"T 0\n" }).inspect_err(|_| self.link = None)?;
+-        match l.trim() {
+-            "RPRT 0" => Ok(()),
+-            r => Err(io::Error::other(format!("rigctld {}: {r}", self.addr))),
++        let cmd: &[u8] = if on { b"T 1\n" } else { b"T 0\n" };
++        let mut last: Option<io::Error> = None;
++        for attempt in 0..3u8 {
++            if attempt > 0 {
++                self.link = None; // force a fresh connection
++                thread::sleep(Duration::from_millis(150));
++            }
++            match self.exchange(cmd) {
++                Ok(l) => match l.trim() {
++                    "RPRT 0" => return Ok(()),
++                    "RPRT -9" => last = Some(io::Error::other(format!("rigctld {}: RPRT -9 (rig rejected PTT)", self.addr))),
++                    r => return Err(io::Error::other(format!("rigctld {}: {r}", self.addr))),
++                },
++                Err(e) => {
++                    self.link = None;
++                    let transient = matches!(
++                        e.kind(),
++                        io::ErrorKind::WouldBlock
++                            | io::ErrorKind::TimedOut
++                            | io::ErrorKind::BrokenPipe
++                            | io::ErrorKind::ConnectionReset
++                            | io::ErrorKind::ConnectionAborted
++                            | io::ErrorKind::UnexpectedEof
++                            | io::ErrorKind::NotConnected
++                            | io::ErrorKind::Other
++                    );
++                    if !transient {
++                        return Err(e);
++                    }
++                    last = Some(e);
++                }
++            }
+         }
++        Err(last.unwrap_or_else(|| io::Error::other(format!("rigctld {}: PTT failed", self.addr))))
+     }
+ 
+     fn describe(&self) -> String {

@@ -18,7 +18,7 @@ enum RigError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .resolve(let m): return L("nie można ustalić adresu: %@", m)
-        case .connect(let m): return L("brak połączenia z CAT Share (%@). Czy FT-710 Control działa i CAT Share jest włączony?", m)
+        case .connect(let m): return L("brak połączenia z radiem przez CAT (%@). Sprawdź, czy radio jest włączone, port lub serwer CAT jest poprawny i czy nie zajmuje go inny program.", m)
         case .io(let m): return L("błąd transmisji: %@", m)
         case .rig(let m): return L("radio odrzuciło polecenie: %@", m)
         }

@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="1.11.5"
+VERSION="1.11.7"
 XARA_REPO="https://github.com/anelson/xara"
 XARA_COMMIT="414e4f3403659c8f3914efd2897cb6df02f8fa72"   # XaraNext 1.0.0
 XARA_SRC="${XARA_SRC:-$HOME/xaranext}"

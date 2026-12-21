@@ -206,7 +206,7 @@ final class AppModel: ObservableObject {
         sessionStatus = L("Gotowy")
         // Zapis do zamkniętego potoku ma zwracać błąd zamiast kończyć aplikację.
         signal(SIGPIPE, SIG_IGN)
-        addLog("APP", L("Maclink uruchomiony"))
+        addLog("APP", L("Maclink %@ uruchomiony", UpdateCheck.currentVersion))
         refreshAccountState()
         // Listy urządzeń od razu po starcie, żeby ustawienia nie pokazywały „niepodłączone”.
         refreshAudioDevices()

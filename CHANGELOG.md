@@ -1,5 +1,25 @@
 # Changelog / Historia zmian
 
+## 1.11.7 — 2026-12-21
+
+- The log's first line now includes the Maclink version (“Maclink 1.11.7
+  started”), so a log says which build produced it.
+- CAT error messages no longer mention FT-710 Control / CAT Share when they do
+  not apply: a failed CAT connection now reads “no connection to the radio over
+  CAT — check the radio is on, the port or server is correct, and no other
+  program is using it”, which fits both built-in Hamlib and an external CAT
+  server. / Numer wersji w nagłówku logu; ogólny komunikat CAT zamiast
+  wzmianki o FT-710 Control.
+
+## 1.11.6 — 2026-12-21
+
+- XaraNext rigctld PTT now retries a transient CAT error (the socket timing out
+  as “Resource temporarily unavailable / os error 35”, or a momentary “RPRT -9”
+  rig rejection) a few times, reconnecting between tries, instead of aborting
+  the whole call on the first hiccup. Helps on radios whose CAT link is slow or
+  briefly stalls (e.g. Icom CI-V). / PTT przez rigctld ponawia chwilowy błąd
+  CAT zamiast zrywać połączenie po pierwszej próbie.
+
 ## 1.11.5 — 2026-12-21
 
 - Fix connections failing after a single attempt on some radios (seen on Icom

@@ -200,7 +200,7 @@ extension AppModel {
         rigBefore = await setRig(dialHz: station.dialHz, callsign: station.callsign)
 
         if rigBefore == nil {
-            addLog("APP", L("PRZERWANO: nie udało się ustawić radia przez CAT Share"))
+            addLog("APP", L("PRZERWANO: nie udało się ustawić radia przez CAT"))
         } else if rigBefore?.split == true {
             addLog("APP", L("PRZERWANO: SPLIT jest włączony"))
         } else {
@@ -211,7 +211,7 @@ extension AppModel {
             if portsReady, startXara(recordPath: recordPath, logPath: logPath) {
                 await pause(3)
                 if !xaraRunning {
-                    addLog("APP", L("PRZERWANO: modem zakończył pracę zaraz po starcie (sprawdź ścieżkę programu, CAT Share i urządzenia audio)"))
+                    addLog("APP", L("PRZERWANO: modem zakończył pracę zaraz po starcie (sprawdź ścieżkę programu, sterowanie CAT i urządzenia audio)"))
                 } else if !Task.isCancelled {
                     sessionStatus = L("Wywołuję %@…", station.callsign)
                     if !startRelays() {
