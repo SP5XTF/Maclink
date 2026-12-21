@@ -37,8 +37,29 @@ Skrypt pobiera i buduje przypięte wersje:
 Zmienne: `XARA_SRC`, `PAT_SRC`, `HAMLIB_SRC`, `VOACAP_SRC`, `MERCURY_SRC`,
 `ION_SRC`, `DATA2G_SRC`, `ARDOP_SRC`, `MINIAUDIO_SRC` (foldery źródeł);
 `GITHUB_REPO=właściciel/nazwa` (repozytorium do sprawdzania aktualizacji,
-domyślnie z `git remote origin`, a bez niego `SP5XTF/Maclink`); `NO_OPEN=1` nie otwiera aplikacji;
-`NO_DMG=1` pomija `.dmg`.
+domyślnie z `git remote origin`, a bez niego `SP5XTF/Maclink`);
+`WINLINK_KEY=<32 hex>` (klucz programu Winlink wbudowywany do aplikacji, patrz niżej);
+`NO_OPEN=1` nie otwiera aplikacji; `NO_DMG=1` pomija `.dmg`.
+
+## Klucz programu Winlink
+
+Funkcja *zamów listę bramek przez radio* wymaga klucza usługi Winlink CMS Web
+Services, wydawanego per program przez Winlink Development Team (taki sam, jaki
+mają Pat i Winlink Express). Żeby trafił do `.dmg`, który budujesz i wgrywasz,
+bez wrzucania go do repozytorium:
+
+1. Wpisz klucz (32 znaki hex) do pliku `winlink-key.txt` obok `build-app.sh`
+   (jest w `.gitignore`) albo podaj jako `WINLINK_KEY=<klucz>`.
+2. `./build-dmg.sh` wczyta go i wbuduje do `Info.plist` aplikacji (nigdy do
+   pliku źródłowego). Skrypt wypisze *Klucz Winlink: wbudowany w aplikację*.
+3. Wgraj ten `.dmg` do wydania na GitHubie. Użytkownicy mają wtedy klucz bez
+   wpisywania czegokolwiek; pole w Ustawieniach to tylko opcjonalne nadpisanie.
+
+Uczciwe ograniczenie: klucz trafia do rozprowadzanego `.app` i da się go wyjąć
+z pliku binarnego (dokładnie jak w Pat). To trzyma go poza publicznymi
+**źródłami** i poza zasięgiem wzroku, ale to nie jest twardy sekret. Kopia
+zbudowana bez klucza (np. szkic z CI albo czyjś fork) po prostu prosi
+użytkownika o własny.
 
 ## Podpis i notaryzacja
 

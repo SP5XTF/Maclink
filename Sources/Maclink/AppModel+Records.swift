@@ -182,8 +182,8 @@ extension AppModel {
     /// w „Do wysłania”; odpowiedź przyjdzie przy kolejnym połączeniu i zaimportuje się sama.
     func requestChannelListByRadio() async -> String? {
         let kind = settings.profile.kind
-        guard let key = ChannelListRequest.effectiveKey(settings.winlinkAPIKey) else {
-            return L("Wpisz klucz API Winlink w Ustawieniach → Konto Winlink (32 znaki szesnastkowe). Bez klucza usługa Winlink nie odpowie na zamówienie listy bramek.")
+        guard let key = ChannelListRequest.resolvedKey(userEntered: settings.winlinkAPIKey) else {
+            return L("Brak klucza API Winlink. Ta kopia nie ma wbudowanego klucza – wpisz własny w Ustawieniach → Konto Winlink (32 znaki szesnastkowe). Bez klucza usługa Winlink nie odpowie na zamówienie listy bramek.")
         }
         let failure = await post(
             to: ChannelListRequest.recipient,

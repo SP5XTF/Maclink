@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="1.11.1"
+VERSION="1.11.3"
 XARA_REPO="https://github.com/anelson/xara"
 XARA_COMMIT="414e4f3403659c8f3914efd2897cb6df02f8fa72"   # XaraNext 1.0.0
 XARA_SRC="${XARA_SRC:-$HOME/xaranext}"
@@ -48,6 +48,21 @@ case "${GITHUB_REPO:-}" in
     */*) ;;
     *) GITHUB_REPO="SP5XTF/Maclink" ;;
 esac
+
+# Klucz programu Winlink do zamawiania listy bramek przez radio, wbudowywany do
+# aplikacji przy budowaniu. Źródło (po kolei): zmienna WINLINK_KEY, plik
+# winlink-key.txt obok skryptu. Trzymaj ten plik poza repozytorium (jest w
+# .gitignore) — klucz NIE trafia do źródeł, tylko do zbudowanego .dmg.
+# Pusty = aplikacja prosi użytkownika o własny klucz w Ustawieniach.
+WINLINK_KEY="${WINLINK_KEY:-}"
+if [ -z "$WINLINK_KEY" ] && [ -f "winlink-key.txt" ]; then
+    WINLINK_KEY="$(tr -d ' \t\r\n' < winlink-key.txt)"
+fi
+if [ -n "$WINLINK_KEY" ]; then
+    echo "Klucz Winlink: wbudowany w aplikację"
+else
+    echo "Klucz Winlink: brak — użytkownik wpisze własny w Ustawieniach"
+fi
 
 if [ -f "$HOME/.cargo/env" ]; then
     # shellcheck disable=SC1091
@@ -366,6 +381,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <string>${VERSION}</string>
     <key>MaclinkGitHubRepository</key>
     <string>${GITHUB_REPO}</string>
+    <key>MaclinkWinlinkKey</key>
+    <string>${WINLINK_KEY}</string>
     <key>NSHumanReadableCopyright</key>
     <string>© 2026 Tomasz SP5XTF</string>
     <key>LSMinimumSystemVersion</key>

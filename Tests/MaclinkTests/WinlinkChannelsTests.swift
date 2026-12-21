@@ -72,6 +72,13 @@ final class WinlinkChannelsTests: XCTestCase {
         XCTAssertEqual(ChannelListRequest.effectiveKey(" 0123456789ABCDEF0123456789ABCDEF "), "0123456789ABCDEF0123456789ABCDEF")
     }
 
+    func testResolvedKeyPrefersUserEntered() {
+        // W testach nie ma wbudowanego klucza (Info.plist bez wartości), więc działa sama gałąź użytkownika.
+        XCTAssertEqual(ChannelListRequest.resolvedKey(userEntered: " 0123456789ABCDEF0123456789ABCDEF "),
+                       "0123456789ABCDEF0123456789ABCDEF")
+        XCTAssertEqual(ChannelListRequest.resolvedKey(userEntered: "zly"), ChannelListRequest.builtInKey)
+    }
+
     func testParsesServiceError() throws {
         // Dokładnie jak w odpowiedzi SERVICE (ze znakiem „=” zamiast „:”).
         let body = #"{"ErrorCode":-1,"ErrorMessage"="Unable to process request. Please try again later."}"#

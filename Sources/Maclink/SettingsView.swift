@@ -77,12 +77,17 @@ struct SettingsView: View {
                         AccountSettings()
                         Divider()
                         FieldRow(L("Klucz API Winlink")) {
-                            TextField(L("32 znaki, np. 0123456789ABCDEF0123456789ABCDEF"), text: $model.settings.winlinkAPIKey)
+                            TextField(ChannelListRequest.builtInKey != nil
+                                      ? L("wbudowany – wpisz, aby użyć własnego")
+                                      : L("32 znaki, np. 0123456789ABCDEF0123456789ABCDEF"),
+                                      text: $model.settings.winlinkAPIKey)
                                 .textFieldStyle(.roundedBorder)
                                 .font(.system(.body, design: .monospaced))
                                 .frame(maxWidth: 340)
                         }
-                        Text(L("Potrzebny tylko do zamawiania listy bramek przez radio. Klucze wydaje Winlink Development Team; lista bramek przez internet działa bez klucza."))
+                        Text(ChannelListRequest.builtInKey != nil
+                             ? L("Potrzebny tylko do zamawiania listy bramek przez radio. Ta kopia ma wbudowany klucz, więc pole możesz zostawić puste; wpisz własny tylko, aby go zastąpić. Lista bramek przez internet działa bez klucza.")
+                             : L("Potrzebny tylko do zamawiania listy bramek przez radio. Klucze wydaje Winlink Development Team; lista bramek przez internet działa bez klucza."))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

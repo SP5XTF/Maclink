@@ -23,5 +23,8 @@ Ani Pat, ani Maclink nie zmieniają hasła konta.
 ## Klucz API Winlink
 
 Potrzebny tylko do zamawiania listy bramek przez radio (zobacz
-[Stacje RMS](Stacje-RMS)). Klucze wydaje programom Winlink Development Team;
-wpisz swój w tej sekcji. Maclink nie zawiera własnego klucza.
+[Stacje RMS](Stacje-RMS)). Klucze wydaje *programom* Winlink Development Team
+(nie użytkownikom). Oficjalne wydania mają klucz wbudowany, więc pole można
+zostawić puste; wpisz własny tylko, aby użyć swojego. Kopia zbudowana bez
+klucza wymaga wpisania go tutaj. Zobacz
+[Budowanie → Klucz programu Winlink](Budowanie#klucz-programu-winlink).

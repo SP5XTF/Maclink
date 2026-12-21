@@ -35,7 +35,28 @@ The script fetches and builds pinned versions:
 Variables: `XARA_SRC`, `PAT_SRC`, `HAMLIB_SRC`, `VOACAP_SRC`, `MERCURY_SRC`,
 `ION_SRC`, `DATA2G_SRC`, `ARDOP_SRC`, `MINIAUDIO_SRC` (source folders);
 `GITHUB_REPO=owner/name` (repository for update checks; default from
-`git remote origin`, otherwise `SP5XTF/Maclink`); `NO_OPEN=1` does not open the app; `NO_DMG=1` skips the `.dmg`.
+`git remote origin`, otherwise `SP5XTF/Maclink`);
+`WINLINK_KEY=<32 hex>` (the Winlink program key baked into the build, see below);
+`NO_OPEN=1` does not open the app; `NO_DMG=1` skips the `.dmg`.
+
+## Winlink program key
+
+The *request gateway list over the air* feature needs a Winlink CMS Web
+Services key, issued per program by the Winlink Development Team (the same kind
+Pat and Winlink Express carry). To put it into the `.dmg` you build and upload,
+without ever committing it to the repository:
+
+1. Put the 32-hex key in a file `winlink-key.txt` next to `build-app.sh`
+   (it is in `.gitignore`), or pass it as `WINLINK_KEY=<key>`.
+2. `./build-dmg.sh` reads it and bakes it into the app's generated `Info.plist`
+   (never a source file). The script prints *Klucz Winlink: wbudowany w aplikację*.
+3. Upload that `.dmg` to the GitHub release. Users then have the key without
+   typing anything; the Settings field is only an optional override.
+
+Honest limit: the key sits inside the distributed `.app` and can be extracted
+from the binary (exactly like Pat's). This keeps it out of the public **source**
+and out of casual view, but it is not a hard secret. A build made without a key
+(e.g. the CI draft build, or anyone's fork) simply asks the user for one.
 
 ## Signing and notarization
 

@@ -188,9 +188,23 @@ enum ChannelListRequest {
     static let recipient = "INQUIRY"
     static let subject = "CMSWEBSVC"
 
-    /// Klucz do zamówienia z ustawień albo nil, gdy go brak lub ma zły format. Maclink nie ma
-    /// własnego klucza: wydaje je Winlink Development Team, a usługa odrzuca zamówienia z kluczem
-    /// innego programu (np. Pat), więc użytkownik wpisuje swój w Ustawieniach.
+    /// Klucz programu wbudowany przy budowaniu (Info.plist: MaclinkWinlinkKey). Autor wpisuje go
+    /// przy budowaniu .dmg; nie ma go w źródłach ani w repozytorium. W kopiach zbudowanych bez
+    /// klucza jest pusty i wtedy użytkownik podaje swój w Ustawieniach.
+    static var builtInKey: String? {
+        let key = Bundle.main.object(forInfoDictionaryKey: "MaclinkWinlinkKey") as? String ?? ""
+        return isValidKey(key) ? key.trimmingCharacters(in: .whitespaces) : nil
+    }
+
+    /// Klucz do użycia: najpierw wpisany przez użytkownika (nadpisanie), potem wbudowany.
+    /// nil, gdy żadnego nie ma albo oba mają zły format. Klucze wydaje Winlink Development
+    /// Team i usługa odrzuca klucz innego programu (np. Pat).
+    static func resolvedKey(userEntered: String) -> String? {
+        if isValidKey(userEntered) { return userEntered.trimmingCharacters(in: .whitespaces) }
+        return builtInKey
+    }
+
+    /// Zgodność wstecz / do testów: zwraca podany klucz, gdy poprawny.
     static func effectiveKey(_ configured: String) -> String? {
         isValidKey(configured) ? configured.trimmingCharacters(in: .whitespaces) : nil
     }

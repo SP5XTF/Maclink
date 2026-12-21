@@ -24,5 +24,8 @@ The **recovery e-mail** can be read and changed in the same section.
 ## Winlink API key
 
 Needed only for requesting the gateway list over the air (see
-[RMS stations](RMS-Stations)). Keys are issued to programs by the Winlink
-Development Team; enter yours in this section. Maclink does not ship one.
+[RMS stations](RMS-Stations)). Keys are issued to *programs* by the Winlink
+Development Team (not to users). Official release builds carry a built-in key,
+so the field can stay empty; fill it in only to use your own key. A build made
+without the key needs you to enter one here. See
+[Building → Winlink program key](Building#winlink-program-key).

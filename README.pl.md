@@ -29,7 +29,7 @@ tylko dane konta Winlink.
   Control) albo wbudowany Hamlib `rigctld` (ponad 300 modeli, port szeregowy)
 - lista bramek RMS z częstotliwościami, odległością, azymutem i jakością ścieżki
   z VOACAP, mapa, sortowanie i wyszukiwanie, stacja domyślna dla każdego profilu
-- lista bramek przez radio (zapytanie Winlink INQUIRY, wymaga własnego klucza API Winlink)
+- lista bramek przez radio (zapytanie Winlink INQUIRY; wydania mają wbudowany klucz programu, można też wpisać własny)
 - pełne ustawienie kanału FM po strojeniu: domyślnie simpleks, a dla wybranych
   stacji przesunięcie przemiennika i subton CTCSS
 - połączenie jednym przyciskiem: strojenie, modem, wymiana poczty, rozłączenie

@@ -1,5 +1,17 @@
 # Changelog / Historia zmian
 
+## 1.11.3 — 2026-12-21
+
+- Winlink program key for the gateway-list-over-the-air feature can be baked
+  into the `.dmg` you build and upload, so users get it without typing a key.
+  `build-app.sh` reads it from `winlink-key.txt` (next to the script,
+  git-ignored) or the `WINLINK_KEY` env var and writes it into the app's
+  generated `Info.plist` — never into a source file or the repository. The
+  Settings field becomes an optional override. Builds without a key still ask
+  the user. (A key in a distributed binary is extractable, like Pat's.) Added
+  `.gitignore`. / Klucz programu Winlink wbudowywany do budowanego .dmg
+  z lokalnego pliku, poza repozytorium.
+
 ## 1.11.1 — 2026-12-20
 
 - Update checks use the repository `SP5XTF/Maclink` by default (also for local
