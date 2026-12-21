@@ -264,6 +264,10 @@ struct ModemSettings: View {
             Text(L("Wybierz urządzenie dźwiękowe radia (dla FT-710: „USB Audio Device”) na wejściu i na wyjściu."))
                 .font(.caption)
                 .foregroundColor(.secondary)
+            Toggle(L("Wymuś AUHAL dla dźwięku modemu"), isOn: $model.settings.forceAUHALAudio)
+            Text(L("Włącz, jeśli modem nie dostaje dźwięku z karty (w logu „audio loop stalled” albo „capture (no audio)”). Używa tej samej ścieżki dźwięku co ARDOP. Zmiana działa od następnego startu modemu."))
+                .font(.caption)
+                .foregroundColor(.secondary)
             FieldRow("PTT lead / tail") {
                 TextField("ms", value: $model.settings.pttLeadMs, format: IntegerFormatStyle<Int>().grouping(.never))
                     .textFieldStyle(.roundedBorder)

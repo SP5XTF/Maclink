@@ -12,23 +12,6 @@ and only enters a Winlink account.
 
 > Screenshots: see the [wiki](../../wiki).
 
-<img width="1280" height="847" alt="Zrzut ekranu 2026-12-21 o 00 12 43" src="https://github.com/user-attachments/assets/12f73674-77e7-4868-986d-3fb35d652023" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 16" src="https://github.com/user-attachments/assets/4f3b8d8f-6049-4385-96aa-95e991ac01ea" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 20" src="https://github.com/user-attachments/assets/2e069712-0fb8-4659-a2eb-c4e9da95873f" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 25" src="https://github.com/user-attachments/assets/4a5bc991-a0af-4cc2-9311-18195633ba80" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 30" src="https://github.com/user-attachments/assets/2b647f98-640e-49de-8f82-71e3a8e34753" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 33" src="https://github.com/user-attachments/assets/75658205-d2c1-485e-9880-bee867abf84d" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 42" src="https://github.com/user-attachments/assets/4ba47572-54da-4595-b3ea-478271108be3" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 45" src="https://github.com/user-attachments/assets/51523381-246d-4f53-825f-43097b9da524" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 49" src="https://github.com/user-attachments/assets/8dd50610-0f00-4e19-ac23-9ef7e6b90c3c" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 52" src="https://github.com/user-attachments/assets/bb8b4301-9406-47fd-ab1c-cee5f8408ac9" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 55" src="https://github.com/user-attachments/assets/2a814c37-33bd-4d99-90de-63757444775a" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 02 59" src="https://github.com/user-attachments/assets/789ee7b1-54a7-49e5-8f4e-73552ec48409" />
-<img width="1728" height="1143" alt="Zrzut ekranu 2026-12-20 o 23 03 03" src="https://github.com/user-attachments/assets/acd2c192-7ac4-4e54-8371-2ae0acf7cb6d" />
-<img width="1280" height="847" alt="Zrzut ekranu 2026-12-21 o 00 12 43" src="https://github.com/user-attachments/assets/12f73674-77e7-4868-986d-3fb35d652023" />
-
-
-
 ## Features
 
 - Inbox, Outbox, Sent and Archive; compose, reply, attachments

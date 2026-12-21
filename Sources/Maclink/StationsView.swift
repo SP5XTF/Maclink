@@ -13,7 +13,7 @@ struct StationsView: View {
     @State private var selectedID: Station.ID?
     @State private var query = ""
     @State private var modeFilter = ""
-    @State private var showMap = true
+@AppStorage("Maclink.showMap") private var showMap = true
     @State private var fmTarget: FMChannelTarget?
 
     /// Nazwa w nagłówku: rodzaj łączności albo modem profilu (Mercury, ION-HF, Data2G).

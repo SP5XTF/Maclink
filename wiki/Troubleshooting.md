@@ -8,6 +8,13 @@ enable *Allow PTT*.
 or wrong) or microphone permission (System Settings → Privacy & Security →
 Microphone).
 
+**“audio loop stalled” / “capture (no audio): timed out” in the log, one short
+transmit then nothing** — xara opened the sound card but gets no capture
+samples, so its audio loop stalls and the safety watchdog drops PTT. Maclink
+switches that device to the AUHAL audio path on the next try; you can also turn
+on **Force AUHAL for modem audio** in Settings right away. If it still stalls,
+check that the chosen input really is the radio and that no other app holds it.
+
 **The modem hears nothing (VU −120 dBFS, empty waterfall)** — the modem gets
 silence: the radio does not send its receive audio to USB. In data mode the
 radio must route audio to the USB/rear socket: FT-710 — choose a digital-mode

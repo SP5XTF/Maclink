@@ -1,5 +1,16 @@
 # Changelog / Historia zmian
 
+## 1.11.8 — 2026-12-21
+
+- The RMS stations **Map** toggle is now remembered between launches, so turning
+  it off keeps it off.
+- Handle the case where xara opens the sound card but receives no capture
+  samples (“audio loop stalled” / “capture (no audio): timed out”, seen with an
+  IC-705 USB CODEC): Maclink switches that device to the AUHAL audio path on the
+  next attempt and logs a hint. New Settings option **Force AUHAL for modem
+  audio** to use that path straight away. / Zapamiętany przełącznik mapy;
+  obsługa zatrzymania pętli audio (przełączenie na AUHAL) i opcja wymuszenia AUHAL.
+
 ## 1.11.7 — 2026-12-21
 
 - The log's first line now includes the Maclink version (“Maclink 1.11.7

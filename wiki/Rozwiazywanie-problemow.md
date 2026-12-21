@@ -8,6 +8,13 @@ W FT-710 Control włącz też „Pozwól na PTT”.
 złe) albo brak zgody na mikrofon (Ustawienia systemowe → Prywatność i ochrona
 → Mikrofon).
 
+**„audio loop stalled” / „capture (no audio): timed out” w logu, jeden krótki
+nadaw i cisza** — xara otworzyła kartę, ale nie dostaje z niej próbek, więc
+pętla audio staje i watchdog zwalnia PTT. Maclink przy następnej próbie
+przełącza tę kartę na ścieżkę AUHAL; możesz też od razu włączyć **Wymuś AUHAL
+dla dźwięku modemu** w Ustawieniach. Jeśli dalej staje, sprawdź, czy wybrane
+wejście to na pewno radio i czy nie zajmuje go inny program.
+
 **Modem nic nie słyszy (VU −120 dBFS, pusty wodospad)** — modem dostaje ciszę:
 radio nie wysyła dźwięku odbioru na USB. W trybie DATA radio musi kierować
 dźwięk na gniazdo USB/tylne: FT-710 — wybierz preset dla emisji cyfrowych

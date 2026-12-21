@@ -148,9 +148,11 @@ extension AppModel {
         let args = settings.xaraArguments(recordPath: recordPath, logPath: logPath, cat: catEndpoint, uiPort: uiPort, uiToken: uiToken)
         addLog("APP", L("start modemu: %@ ", path) + args.joined(separator: " ").replacingOccurrences(of: uiToken, with: "…"))
         do {
-            let halCapture = XaraCapture.usesHAL(device: settings.captureDevice)
+            let halCapture = settings.forceAUHALAudio || XaraCapture.usesHAL(device: settings.captureDevice)
             if halCapture {
-                addLog("APP", L("dźwięk modemu przez AUHAL (AudioQueue nie działał na tym Macu)"))
+                addLog("APP", settings.forceAUHALAudio
+                        ? L("dźwięk modemu przez AUHAL (wymuszony w Ustawieniach)")
+                        : L("dźwięk modemu przez AUHAL (AudioQueue nie działał na tym Macu)"))
             }
             let process = try ManagedProcess(path: path, arguments: args,
                                              environment: halCapture ? XaraCapture.halEnvironment : [:])
@@ -173,6 +175,16 @@ extension AppModel {
                         if line.contains("switching to AUHAL") {
                             XaraCapture.rememberHAL(device: self.settings.captureDevice)
                             self.audioHintShown = true
+                        } else if line.contains("audio loop stalled") || line.contains("capture (no audio)") {
+                            // xara otworzyła kartę, ale nie dostaje z niej próbek — pętla audio staje.
+                            // Jeśli to nie był już AUHAL, zapamiętujemy go na następną próbę.
+                            if !halCapture { XaraCapture.rememberHAL(device: self.settings.captureDevice) }
+                            if !self.audioHintShown {
+                                self.audioHintShown = true
+                                self.addLog("APP", halCapture
+                                    ? L("Modem nie dostaje dźwięku z karty „%@” także przez AUHAL. Sprawdź, czy ta karta to wejście radia i czy nie zajmuje jej inny program.", self.settings.captureDevice)
+                                    : L("Modem nie dostaje dźwięku z karty „%@” (pętla audio stanęła). Następnym razem użyję trybu AUHAL; możesz go też włączyć od razu w Ustawieniach (Wymuś AUHAL dla dźwięku modemu).", self.settings.captureDevice))
+                            }
                         } else {
                             self.noteModemAudioError(line)
                         }

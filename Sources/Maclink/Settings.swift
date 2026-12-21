@@ -224,6 +224,9 @@ struct Settings: Codable, Equatable {
     var notifyNewMail = true
     /// Raz na dobę sprawdzaj na GitHubie, czy jest nowa wersja.
     var checkForUpdates = true
+    /// Wymuś dźwięk modemu przez AUHAL (CoreAudio HAL, jak w ARDOP) zamiast AudioQueue.
+    /// Pomaga, gdy xara nie dostaje dźwięku z karty (pętla audio się zatrzymuje).
+    var forceAUHALAudio = false
     /// Klucz API Winlink dla zamówień listy bramek przez radio (wydawany programom przez Winlink Development Team).
     var winlinkAPIKey = ""
     /// Połączenia cykliczne z ulubionymi stacjami.
@@ -468,6 +471,7 @@ extension Settings {
         waterfallStyle = try c.decodeIfPresent(WaterfallStyle.self, forKey: .waterfallStyle) ?? waterfallStyle
         notifyNewMail = try c.decodeIfPresent(Bool.self, forKey: .notifyNewMail) ?? notifyNewMail
         checkForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdates) ?? checkForUpdates
+        forceAUHALAudio = try c.decodeIfPresent(Bool.self, forKey: .forceAUHALAudio) ?? forceAUHALAudio
         winlinkAPIKey = try c.decodeIfPresent(String.self, forKey: .winlinkAPIKey) ?? winlinkAPIKey
         autoConnect = try c.decodeIfPresent(AutoConnectSettings.self, forKey: .autoConnect) ?? autoConnect
         activeProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeProfileID)
