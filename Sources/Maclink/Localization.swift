@@ -383,6 +383,7 @@ enum Loc {
         "Wyjście audio": "Audio output",
         "Wybierz urządzenie dźwiękowe radia (dla FT-710: „USB Audio Device”) na wejściu i na wyjściu.": "Choose the radio's audio device (for the FT-710: “USB Audio Device”) for both input and output.",
         "Wysterowanie": "Drive level",
+        "Pętla audio modemu zacięła się w trakcie nadawania na karcie „%@”. Audio działa (AUHAL odbiera próbki), ale karta co jakiś czas się gubi. Spróbuj: zwiększ „Bufor nadawania” w Ustawieniach (np. 250 ms), użyj krótkiego kabla USB i innego portu (bez huba), wyłącz oszczędzanie energii USB.": "The modem audio loop stuttered while transmitting on “%@”. Audio works (AUHAL is receiving samples), but the device drops out now and then. Try: raise “TX buffer” in Settings (e.g. 250 ms), use a short USB cable and a different port (no hub), and disable USB power saving.",
         "Wymuś AUHAL dla dźwięku modemu": "Force AUHAL for modem audio",
         "Włącz, jeśli modem nie dostaje dźwięku z karty (w logu „audio loop stalled” albo „capture (no audio)”). Używa tej samej ścieżki dźwięku co ARDOP. Zmiana działa od następnego startu modemu.": "Turn on if the modem gets no audio from the sound card (“audio loop stalled” or “capture (no audio)” in the log). Uses the same audio path as ARDOP. Takes effect at the next modem start.",
         "dźwięk modemu przez AUHAL (wymuszony w Ustawieniach)": "modem audio via AUHAL (forced in Settings)",

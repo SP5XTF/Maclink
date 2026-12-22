@@ -182,7 +182,7 @@ extension AppModel {
                             if !self.audioHintShown {
                                 self.audioHintShown = true
                                 self.addLog("APP", halCapture
-                                    ? L("Modem nie dostaje dźwięku z karty „%@” także przez AUHAL. Sprawdź, czy ta karta to wejście radia i czy nie zajmuje jej inny program.", self.settings.captureDevice)
+                                    ? L("Pętla audio modemu zacięła się w trakcie nadawania na karcie „%@”. Audio działa (AUHAL odbiera próbki), ale karta co jakiś czas się gubi. Spróbuj: zwiększ „Bufor nadawania” w Ustawieniach (np. 250 ms), użyj krótkiego kabla USB i innego portu (bez huba), wyłącz oszczędzanie energii USB.", self.settings.captureDevice)
                                     : L("Modem nie dostaje dźwięku z karty „%@” (pętla audio stanęła). Następnym razem użyję trybu AUHAL; możesz go też włączyć od razu w Ustawieniach (Wymuś AUHAL dla dźwięku modemu).", self.settings.captureDevice))
                             }
                         } else {

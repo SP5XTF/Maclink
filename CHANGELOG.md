@@ -1,5 +1,13 @@
 # Changelog / Historia zmian
 
+## 1.11.9 — 2026-12-21
+
+- Clearer message when the modem audio loop stutters while transmitting through
+  AUHAL: the previous text wrongly said “no audio”, but the capture is actually
+  delivering samples — the device just drops out intermittently. The hint now
+  points to raising the TX buffer and USB stability. / Poprawiony komunikat przy
+  zacięciu pętli audio (AUHAL): audio działa, karta gubi się chwilowo.
+
 ## 1.11.8 — 2026-12-21
 
 - The RMS stations **Map** toggle is now remembered between launches, so turning
