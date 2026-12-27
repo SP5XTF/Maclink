@@ -18,9 +18,30 @@ enum Loc {
         switch language {
         case .en: return true
         case .pl: return false
+        case .system: return systemLanguage(preferred: Locale.preferredLanguages) == "en"
+        }
+    }
+
+    /// Pierwszy język z listy użytkownika, który Maclink zna, a bez takiego angielski.
+    /// Tak samo macOS wybiera język menu, więc okno i pasek menu są zgodne.
+    static func systemLanguage(preferred: [String]) -> String {
+        for language in preferred {
+            let code = language.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init)
+            if let code, ["pl", "en"].contains(code) { return code }
+        }
+        return "en"
+    }
+
+    /// Przekazuje macOS język wybrany w Maclinku. Standardowe menu (Plik, Edycja, Okno…)
+    /// i okna systemowe tworzy macOS, a język dla nich czyta z `AppleLanguages` przy starcie.
+    /// `changed`: użytkownik właśnie zmienił ustawienie. Tylko wtedy „systemowy” usuwa wpis,
+    /// bo pod tym samym kluczem macOS trzyma język programu wybrany w Ustawieniach systemowych.
+    static func applyToSystemMenus(_ language: AppLanguage, changed: Bool, defaults: UserDefaults = .standard) {
+        switch language {
         case .system:
-            let preferred = Locale.preferredLanguages.first ?? "en"
-            return !preferred.lowercased().hasPrefix("pl")
+            if changed { defaults.removeObject(forKey: "AppleLanguages") }
+        case .pl, .en:
+            defaults.set([language.rawValue], forKey: "AppleLanguages")
         }
     }
 
@@ -32,6 +53,47 @@ enum Loc {
     static var decimalSeparator: String { isEnglish ? "." : "," }
 
     static let english: [String: String] = [
+        "filtr %ld Hz": "filter %ld Hz",
+        "UWAGA: filtr radia (%ld Hz) jest węższy niż pasmo modemu (%ld Hz) i obcina odbiór. Modem może wtedy stale zgłaszać zajęty kanał i nie zacząć nadawać. Ustaw szerszy filtr w radiu.": "WARNING: the radio filter (%ld Hz) is narrower than the modem bandwidth (%ld Hz) and cuts reception. The modem may then report a busy channel all the time and never start transmitting. Set a wider filter on the radio.",
+        "Filtr odbiornika": "Receive filter",
+        "według pasma modemu": "by modem bandwidth",
+        "nie zmieniaj filtra": "leave the filter alone",
+        "Według pasma: dla modemu 500 Hz zwykły filtr radia, dla szerszych 3000 Hz. „Nie zmieniaj” zostawia filtr ustawiony w radiu; musi być szerszy niż pasmo modemu.": "By bandwidth: the radio's normal filter for a 500 Hz modem, 3000 Hz for wider ones. “Leave alone” keeps the filter set on the radio; it must be wider than the modem bandwidth.",
+        "Sieć Hybrid": "Hybrid network",
+        "Stacje odbioru (MPS) i test echo…": "Pickup stations (MPS) and echo test…",
+        "MPS i echo…": "MPS and echo…",
+        "Stacje odbioru poczty radio-only (MPS) i test echo": "Pickup stations for radio-only mail (MPS) and echo test",
+        "Sieć Hybrid (radio-only)": "Hybrid network (radio-only)",
+        "Moje stacje odbioru (MPS)": "My message pickup stations (MPS)",
+        "Test echo": "Echo test",
+        "Poczta wysłana do Ciebie w sieci Hybrid czeka w tych bramkach. Wybierz 2 (najwyżej 3), z którymi na pewno masz łączność. Zapis wymaga internetu, a bramki poznają go w ciągu około doby, więc zrób to zawczasu.": "Mail sent to you in the Hybrid network waits at these gateways. Choose 2 (3 at most) that you can reliably reach. Saving needs the internet, and the gateways learn about it within about a day, so do it in advance.",
+        "Usuń %@ z MPS": "Remove %@ from MPS",
+        "Zapisz w Winlink": "Save in Winlink",
+        "Szukaj albo wpisz znak bramki": "Search or type a gateway callsign",
+        "Ostatnia zmiana: %@": "Last change: %@",
+        "Zapisano. Bramki Hybrid poznają zmianę w ciągu około doby.": "Saved. Hybrid gateways learn about the change within about a day.",
+        "Maclink przygotuje wiadomość „/ping/” do wybranej bramki Hybrid. Połącz się potem radio-only z dowolną bramką Hybrid, a po pewnym czasie jeszcze raz ze swoją stacją MPS: odpowiedź „Echo from…” trafi do Odebranych. Sesja radio-only wysyła też wszystko inne, co czeka w „Do wysłania”.": "Maclink prepares a “/ping/” message to the chosen Hybrid gateway. Then connect radio-only to any Hybrid gateway, and some time later once more to your own MPS: the “Echo from…” reply lands in the Inbox. A radio-only session also sends everything else waiting in the Outbox.",
+        "Znak bramki Hybrid": "Hybrid gateway callsign",
+        "Przygotuj test echo": "Prepare echo test",
+        "Bez zapisanych MPS odpowiedź nie ma dokąd wrócić.": "Without saved MPS the reply has nowhere to return to.",
+        "czeka na sesję radio-only": "waiting for a radio-only session",
+        "wysłany, bez odpowiedzi": "sent, no reply yet",
+        "echo wróciło %@": "echo returned %@",
+        "Test czeka w „Do wysłania”. Połącz się radio-only z bramką Hybrid.": "The test is waiting in the Outbox. Connect radio-only to a Hybrid gateway.",
+        "przekazuje automatycznie": "automatic forwarding",
+        "przekazuje ręcznie": "manual forwarding",
+        "sposób przekazywania nieznany": "forwarding type unknown",
+        "Podaj znak bramki Hybrid.": "Enter the callsign of a Hybrid gateway.",
+        "Test echo do %@ już czeka w „Do wysłania”.": "An echo test to %@ is already waiting in the Outbox.",
+        "test echo do %@ czeka w „Do wysłania” na sesję radio-only": "echo test to %@ is waiting in the Outbox for a radio-only session",
+        "testy echo (%ld) czekają na sesję radio-only i nie wyjdą w tej sesji": "echo tests (%ld) wait for a radio-only session and will not be sent in this one",
+        "UWAGA: nie udało się wstrzymać testu echo: %@": "WARNING: could not hold back the echo test: %@",
+        "Winlink przyjmuje najwyżej 3 stacje odbioru.": "Winlink accepts at most 3 pickup stations.",
+        "Trwa inna operacja na MPS.": "Another MPS operation is in progress.",
+        "Winlink podaje inne stacje, niż zapisano: %@": "Winlink reports other stations than the ones saved: %@",
+        "MPS zapisane: %@": "MPS saved: %@",
+        "Nie zapisano MPS, zostały poprzednie stacje. %@": "MPS not saved, the previous stations are still set. %@",
+        "Nie zapisano MPS i nie wiadomo, które stacje są teraz ustawione. Gdy internet wróci, odczytaj MPS i zapisz je ponownie. %@": "MPS not saved, and it is unknown which stations are set now. When the internet is back, read the MPS and save them again. %@",
         "Wpisz treść wiadomości. Winlink nie przyjmuje wiadomości bez treści (także z samym załącznikiem), a Pat takiej nie wyśle.": "Enter the message text. Winlink does not accept messages without text (even with an attachment only), and Pat will not send one.",
         "Pusta treść: Pat nie wyśle tej wiadomości. Otwórz ją do edycji i dopisz treść.": "Empty text: Pat will not send this message. Open it for editing and add some text.",
         "Autor: %@": "Author: %@",
@@ -437,7 +499,7 @@ enum Loc {
         "nie wykonano żadnej próby": "no attempt was made",
         "Język": "Language",
         "systemowy": "system",
-        "Zmiana języka obowiązuje od razu.": "The language changes immediately.",
+        "Okno zmienia język od razu, a standardowe menu macOS (Plik, Edycja, Okno…) po ponownym uruchomieniu programu.": "The window changes language at once, the standard macOS menus (File, Edit, Window…) after restarting the app.",
         "Tryb radia inny niż %@.": "Radio mode is not %@.",
         "ustawiam tryb %@ i VFO %@ kHz": "setting mode %@ and VFO %@ kHz",
         "=== sesja: %@ przez %@, VFO %@ kHz, modem %@ ===": "=== session: %@ via %@, VFO %@ kHz, modem %@ ===",

@@ -344,7 +344,7 @@ struct ModemStatusStrip: View {
             Lamp(label: "DCD", isOn: t?.busy == true, color: .yellow)
             Lamp(label: L("modem"), isOn: monitor.connected, color: .green)
         }
-        .font(.caption)
+        .font(.callout)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 4).fill(Color.gray.opacity(0.1)))

@@ -7,9 +7,34 @@ Mail then travels through the Hybrid network of gateways over the radio,
 without internet at the gateway — useful when the internet is down.
 
 - Works only with gateways that are part of the Hybrid network.
-- The callsign must have no SSID (Pat adds `-T` itself).
+- The callsign must have no SSID: in such a session the modem calls as
+  `CALL-T`, which is how the gateway recognizes radio-only. Up to 1.11.9 the
+  modem did not get the `-T`, so radio-only sessions ran as ordinary ones.
 - For a single radio-only connection use the station menu → *Connect
   radio-only (Hybrid)*; the switch keeps the setting for all connections.
+
+### Message pickup stations (MPS)
+
+In the Hybrid network mail for you waits at your *Message Pickup Stations*
+(Winlink Express: *Hybrid Network Parameters*). Open **MPS and echo…** above
+the gateway list (shown with Radio-only) or **Settings → Winlink account →
+Pickup stations (MPS) and echo test…**, add 2 (3 at most) gateways you can
+reliably reach and click **Save in Winlink**. Saving needs the internet, and
+the gateways learn about it within about a day.
+
+### Echo test
+
+Checks transmit, receive and the whole radio-only path without a second station.
+
+1. Set your MPS at least a day earlier.
+2. In the same window enter a Hybrid gateway callsign and click **Prepare echo
+   test**. A message with the subject `/ping/` appears in the Outbox.
+3. Connect **radio-only** to any Hybrid gateway.
+4. Some time later connect radio-only to your own MPS. The “Echo from…” reply,
+   with the path the message took, lands in the Inbox.
+
+The test is never sent in an ordinary Winlink session or over the internet.
+Other mail in the Outbox goes out in any session, radio-only included.
 
 ## P2P (station to station)
 

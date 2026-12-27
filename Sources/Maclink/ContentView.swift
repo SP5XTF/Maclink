@@ -201,6 +201,13 @@ struct ContentView: View {
                         .environmentObject(model)
                 }
         )
+        .background(
+            Color.clear
+                .sheet(isPresented: $model.showHybrid) {
+                    HybridView()
+                        .environmentObject(model)
+                }
+        )
         .task {
             if !model.accountReady {
                 model.showAccountSetup = true

@@ -28,6 +28,10 @@ enum P2P {
         return base + (base.contains("?") ? "&" : "?") + "radio_only=true"
     }
 
+    static func isRadioOnly(_ target: String) -> Bool {
+        target.contains("radio_only=true")
+    }
+
     /// Czy znak może pracować w trybie radio-only (Pat nie pozwala na SSID, np. SP5XTF-7).
     static func radioOnlyAllowed(callsign: String) -> Bool {
         !callsign.contains("-")

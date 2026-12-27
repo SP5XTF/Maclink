@@ -7,9 +7,34 @@ idzie wtedy przez sieć bramek Hybrid drogą radiową, bez internetu po stronie
 bramki — przydatne, gdy internet nie działa.
 
 - Działa tylko z bramkami należącymi do sieci Hybrid.
-- Znak musi być bez SSID (Pat sam dopisuje `-T`).
+- Znak musi być bez SSID: w tej sesji modem woła jako `ZNAK-T`, po czym bramka
+  poznaje radio-only. Do wersji 1.11.9 modem nie dostawał `-T`, więc sesje
+  radio-only szły jak zwykłe.
 - Pojedyncze połączenie radio-only: menu stacji → *Połącz radio-only
   (Hybrid)*; przełącznik zostawia ustawienie dla wszystkich połączeń.
+
+### Stacje odbioru (MPS)
+
+Poczta do Ciebie czeka w sieci Hybrid w Twoich *Message Pickup Stations*
+(w Winlink Express: *Hybrid Network Parameters*). Otwórz **MPS i echo…** nad
+listą bramek (widoczne przy Radio-only) albo **Ustawienia → Konto Winlink →
+Stacje odbioru (MPS) i test echo…**, dodaj 2 (najwyżej 3) bramki, z którymi na
+pewno masz łączność, i kliknij **Zapisz w Winlink**. Zapis wymaga internetu,
+a bramki poznają go w ciągu około doby.
+
+### Test echo
+
+Sprawdza nadawanie, odbiór i całą drogę radio-only bez drugiej stacji.
+
+1. Ustaw MPS co najmniej dobę wcześniej.
+2. W tym samym oknie wpisz znak bramki Hybrid i kliknij **Przygotuj test echo**.
+   W *Do wysłania* pojawi się wiadomość o temacie `/ping/`.
+3. Połącz się **radio-only** z dowolną bramką Hybrid.
+4. Po pewnym czasie połącz się radio-only ze swoją stacją MPS. Odpowiedź
+   „Echo from…” z drogą wiadomości trafi do Odebranych.
+
+Test nie wychodzi w zwykłej sesji Winlink ani przez internet. Pozostała poczta
+z *Do wysłania* wychodzi w każdej sesji, także radio-only.
 
 ## P2P (stacja–stacja)
 

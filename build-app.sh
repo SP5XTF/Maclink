@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="1.11.9"
+VERSION="1.12.2"
 XARA_REPO="https://github.com/anelson/xara"
 XARA_COMMIT="414e4f3403659c8f3914efd2897cb6df02f8fa72"   # XaraNext 1.0.0
 XARA_SRC="${XARA_SRC:-$HOME/xaranext}"
@@ -110,8 +110,15 @@ if [ ! -d "$PAT_SRC/.git" ]; then
     git clone "$PAT_REPO" "$PAT_SRC"
 fi
 git -C "$PAT_SRC" fetch --tags --quiet
-git -C "$PAT_SRC" checkout --quiet "$PAT_TAG"
-echo "Buduję Pat $PAT_TAG"
+# Wersja z PAT_TAG plus łatki Maclinka (pat-patches/): znak z „-T” w sesjach radio-only.
+# Jak przy XaraNext, lokalne zmiany w $PAT_SRC są odrzucane.
+git -C "$PAT_SRC" checkout --quiet -f "$PAT_TAG"
+for patch in "$(pwd)/pat-patches/"*.patch; do
+    [ -e "$patch" ] || continue
+    echo "Łatka Pat: $(basename "$patch")"
+    git -C "$PAT_SRC" apply "$patch"
+done
+echo "Buduję Pat $PAT_TAG + łatki Maclinka"
 (cd "$PAT_SRC" && bash make.bash)
 cp "$PAT_SRC/pat" "$APP/Contents/MacOS/pat"
 cp "$PAT_SRC/LICENSE" "$APP/Contents/Resources/Pat-LICENSE.txt"
@@ -363,11 +370,11 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIdentifier</key>
     <string>pl.sp5xtf.maclink</string>
     <key>CFBundleDevelopmentRegion</key>
-    <string>pl</string>
+    <string>en</string>
     <key>CFBundleLocalizations</key>
     <array>
-        <string>pl</string>
         <string>en</string>
+        <string>pl</string>
     </array>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
@@ -392,12 +399,24 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Modem odbiera dźwięk z radia przez wejście audio.</string>
+    <string>The modem receives sound from the radio through the audio input.</string>
     <key>NSLocationUsageDescription</key>
-    <string>Raport pozycji Winlink może użyć położenia tego Maca.</string>
+    <string>A Winlink position report can use the location of this Mac.</string>
 </dict>
 </plist>
 PLIST
+
+# Języki programu. Według tych katalogów macOS dobiera język standardowych menu i pytań
+# o zgodę; dla systemu w innym języku niż polski i angielski bierze angielski (region wyżej).
+mkdir -p "$APP/Contents/Resources/en.lproj" "$APP/Contents/Resources/pl.lproj"
+cat > "$APP/Contents/Resources/en.lproj/InfoPlist.strings" <<'STRINGS'
+"NSMicrophoneUsageDescription" = "The modem receives sound from the radio through the audio input.";
+"NSLocationUsageDescription" = "A Winlink position report can use the location of this Mac.";
+STRINGS
+cat > "$APP/Contents/Resources/pl.lproj/InfoPlist.strings" <<'STRINGS'
+"NSMicrophoneUsageDescription" = "Modem odbiera dźwięk z radia przez wejście audio.";
+"NSLocationUsageDescription" = "Raport pozycji Winlink może użyć położenia tego Maca.";
+STRINGS
 
 # --- Podpis ---
 # Programy pomocnicze podpisujemy przed całą aplikacją.

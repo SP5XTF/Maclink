@@ -173,15 +173,26 @@ struct RigctlClient {
     /// i inne potrafią przywrócić tryb zapamiętany dla nowego pasma, co skasowałoby
     /// wcześniej ustawiony tryb. Po ustawieniu tryb jest sprawdzany i w razie potrzeby
     /// ustawiany drugi raz.
-    func tune(mode: String, hz: Int) throws -> RigState {
+    ///
+    /// `widths` to szerokości filtra do wypróbowania po kolei (``FilterWidth``), aż radio którąś
+    /// przyjmie. Przy „nie zmieniaj filtra” radio, które jest już w dobrym trybie, nie dostaje
+    /// polecenia `M` wcale.
+    func tune(mode: String, hz: Int, widths: [Int] = [0, 3000]) throws -> RigState {
         try withConnection { fd -> RigState in
             _ = try exchange(fd, "F \(hz)", expectedLines: 1)
-            try setMode(mode, on: fd)
+            if widths.first == FilterWidth.unchanged {
+                let current = try readState(on: fd)
+                if Hamlib.sameMode(current.mode, mode) { return current }
+            }
+            var width = try setMode(mode, widths: widths, on: fd)
             var state = try readState(on: fd)
             if !Hamlib.sameMode(state.mode, mode) {
-                try setMode(mode, on: fd)
+                width = try setMode(mode, widths: widths, on: fd)
                 state = try readState(on: fd)
             }
+            // Po wybraniu zwykłego filtra rigctld potrafi jeszcze podać z pamięci poprzednią
+            // szerokość: lepiej nie pokazać żadnej niż złą.
+            if width == FilterWidth.normal { state.passband = 0 }
             return state
         }
     }
@@ -219,12 +230,17 @@ struct RigctlClient {
         }
     }
 
-    private func setMode(_ mode: String, on fd: Int32) throws {
-        do {
-            _ = try exchange(fd, "M \(mode) 0", expectedLines: 1)
-        } catch RigError.rig(_) {
-            // Niektóre serwery nie przyjmują szerokości 0; próba z jawną wartością.
-            _ = try exchange(fd, "M \(mode) 3000", expectedLines: 1)
+    /// Niektóre radia i serwery odrzucają część szerokości: próbujemy kolejnych.
+    /// Zwraca szerokość przyjętą.
+    private func setMode(_ mode: String, widths: [Int], on fd: Int32) throws -> Int {
+        for (index, width) in widths.enumerated() {
+            do {
+                _ = try exchange(fd, "M \(mode) \(width)", expectedLines: 1)
+                return width
+            } catch RigError.rig(let message) {
+                if index == widths.count - 1 { throw RigError.rig(message) }
+            }
         }
+        return FilterWidth.normal
     }
 }

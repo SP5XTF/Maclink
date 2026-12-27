@@ -2,18 +2,18 @@
 
 Maclink itself is released under the MIT License (see `LICENSE`). The app bundle
 (`Maclink.app`, `Maclink-<version>.dmg`) also contains the programs and libraries
-listed below, unmodified, each under its own license. Their license texts are in
+listed below, unmodified except for the patches named in the table, each under its own license. Their license texts are in
 `Maclink.app/Contents/Resources`. `build-app.sh` builds every one of them from the
 exact source version given here.
 
 Maclink jest na licencji MIT (plik `LICENSE`). Paczka aplikacji zawiera też poniższe
-programy i biblioteki, bez zmian, każdy na własnej licencji. Teksty licencji są w
+programy i biblioteki, bez zmian poza łatkami podanymi w tabeli, każdy na własnej licencji. Teksty licencji są w
 `Maclink.app/Contents/Resources`; `build-app.sh` buduje każdy z dokładnie tej wersji
 źródeł, która jest tu podana.
 
 | Component | Version / source | License | In the bundle |
 |---|---|---|---|
-| Pat (LA5NTA) | v1.0.1, https://github.com/la5nta/pat | MIT | `MacOS/pat`, `Pat-LICENSE.txt` |
+| Pat (LA5NTA) | v1.0.1 + `pat-patches/`, https://github.com/la5nta/pat | MIT | `MacOS/pat`, `Pat-LICENSE.txt` |
 | XaraNext / xara (x0rro) | commit 414e4f3 + Maclink patches in `xara-patches/`, https://github.com/anelson/xara | MIT | `MacOS/xara`, `XaraNext-LICENSE.txt` |
 | Hamlib | 4.7.2, https://github.com/Hamlib/Hamlib | LGPL-2.1+ (library), GPL-2.0+ (`rigctld`) | `MacOS/rigctld`, `Hamlib-*.txt` |
 | VOACAP (voacapl, NTIA/ITS, J. Watson) | 0.7.5, commit c12a98b, https://github.com/jawatson/voacapl | public domain (U.S. Government work), see `VOACAP-COPYING.txt` | `MacOS/voacapl`, `Resources/itshfbc` |

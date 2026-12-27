@@ -2,18 +2,23 @@ import SwiftUI
 
 // MARK: - Pasek stanu
 
+/// Lampka z podpisem; zapalona ma też kolorowe tło, żeby była widoczna z daleka.
 struct Lamp: View {
     let label: String
     let isOn: Bool
     let color: Color
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             Circle()
                 .fill(isOn ? color : Color.gray.opacity(0.3))
-                .frame(width: 8, height: 8)
+                .frame(width: 13, height: 13)
             Text(label)
+                .font(.system(size: 14, weight: .medium))
         }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
+        .background(RoundedRectangle(cornerRadius: 6).fill(isOn ? color.opacity(0.3) : Color.clear))
         .fixedSize()
     }
 }
@@ -63,11 +68,13 @@ struct StatusBar: View {
                 }
             }
             Text(model.settings.profile.name + " · " + model.rigText)
+                .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(.secondary)
-                .fixedSize()
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
-        .font(.caption)
+        .font(.callout)
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
     }

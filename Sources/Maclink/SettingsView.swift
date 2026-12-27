@@ -64,9 +64,11 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         .labelsHidden()
                         .frame(width: 300)
-                        Text(L("Zmiana języka obowiązuje od razu."))
+                        Text(L("Okno zmienia język od razu, a standardowe menu macOS (Plik, Edycja, Okno…) po ponownym uruchomieniu programu."))
                             .font(.caption)
                             .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 560, alignment: .leading)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(6)
@@ -75,6 +77,12 @@ struct SettingsView: View {
                 GroupBox(L("Konto Winlink")) {
                     VStack(alignment: .leading, spacing: 8) {
                         AccountSettings()
+                        FieldRow(L("Sieć Hybrid")) {
+                            Button(L("Stacje odbioru (MPS) i test echo…")) { model.showHybrid = true }
+                                .disabled(!model.accountReady)
+                            Text(model.settings.mps.joined(separator: ", "))
+                                .foregroundColor(.secondary)
+                        }
                         Divider()
                         FieldRow(L("Klucz API Winlink")) {
                             TextField(ChannelListRequest.builtInKey != nil
@@ -435,6 +443,24 @@ struct ProfileSettings: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .frame(width: 220)
+            }
+            if model.settings.profile.kind == .hf {
+                FieldRow(L("Filtr odbiornika")) {
+                    Picker("", selection: Binding(
+                        get: { model.settings.profile.filterWidth },
+                        set: { value in Task { @MainActor in model.settings.profile.filterWidth = value } }
+                    )) {
+                        Text(L("według pasma modemu")).tag(FilterWidth.auto)
+                        Text(L("nie zmieniaj filtra")).tag(FilterWidth.keep)
+                    }
+                    .labelsHidden()
+                    .frame(width: 220)
+                }
+                Text(L("Według pasma: dla modemu 500 Hz zwykły filtr radia, dla szerszych 3000 Hz. „Nie zmieniaj” zostawia filtr ustawiony w radiu; musi być szerszy niż pasmo modemu."))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 560, alignment: .leading)
             }
             if model.settings.profile.rigMode == "USB" {
                 Text(L("W zwykłym USB radio może brać dźwięk także z mikrofonu: odłącz go albo wycisz, wyłącz kompresor i ustaw szeroki filtr nadawania. Sprawdź w instrukcji radia, czy wejście audio z tyłu (ACC/DATA) działa w USB."))

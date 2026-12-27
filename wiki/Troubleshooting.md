@@ -66,7 +66,9 @@ With the Silicon Labs driver the same port also appears as
 
 **Channel always busy** — if the waterfall shows only noise, the modem takes
 receiver noise for traffic: mute the radio's audio output when no signal
-(squelch, *USB AF SQL* on Icom) or lower the audio level.
+(squelch, *USB AF SQL* on Icom) or lower the audio level. A radio filter
+narrower than the modem bandwidth (e.g. 600 Hz with 2300 Hz) has the same effect:
+set the profile filter to *by modem bandwidth*.
 
 **The gateway does not answer** — check propagation and band, full power
 without ALC, try another gateway.

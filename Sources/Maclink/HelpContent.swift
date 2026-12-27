@@ -66,6 +66,7 @@ enum HelpContent {
             .paragraph("Profil VARA HF może używać modemu XaraNext (zgodnego z VARA), Mercury, ION-HF albo Data2G. Mercury, ION-HF i Data2G łączą się wyłącznie z bramkami tego samego modemu (kody usługi MERCURY, IONHF i DATA2G, np. YO4CIL-3, YO4CIL-6 i YO4CIL-5), a lista bramek pokazuje wtedy właśnie je. Wodospad i wskaźniki Maclink działają tylko z XaraNext; ION-HF pokazuje własny wodospad w małym oknie. Stan połączenia widać na pasku stanu dla wszystkich modemów."),
             .heading("Tryb radia"),
             .paragraph("Dla VARA HF wybierz DATA-U (PKTUSB), jeśli radio ma tryb danych; to najlepsze ustawienie, bo radio bierze wtedy dźwięk z wejścia danych i odcina mikrofon. Radia bez trybu danych, np. IC-706MKIIG na KF, pracują w zwykłym USB: odłącz wtedy lub wycisz mikrofon, wyłącz kompresor i ustaw szeroki filtr nadawania. Dla VARA FM wybierz FM albo DATA-FM (PKTFM), jeśli radio ma taki tryb."),
+            .paragraph("Filtr odbiornika (HF): „według pasma modemu” ustawia zwykły filtr radia dla modemu 500 Hz i 3000 Hz dla szerszych. „Nie zmieniaj filtra” zostawia filtr z radia; musi być szerszy niż pasmo modemu."),
             .heading("PTT"),
             .bullets([
                 "Przez serwer CAT: modem wysyła polecenie nadawania do serwera CAT (zgodnego z Hamlib rigctld), a ten kluczuje radio po swojemu, np. poleceniem CAT albo linią RTS.",
@@ -149,6 +150,8 @@ enum HelpContent {
         HelpTopic(id: "extras", icon: "point.3.connected.trianglepath.dotted", title: "P2P, czat i połączenia cykliczne", blocks: [
             .heading("Tylko radio (Hybrid)"),
             .paragraph("Przełącznik nad listą bramek zmienia sieć z „Winlink (CMS)” na „Tylko radio (Hybrid)”: poczta idzie przez sieć bramek Hybrid drogą radiową, bez internetu na bramce. Działa tylko z bramkami Hybrid i znakiem bez SSID. Pojedyncze połączenie w tym trybie wybierzesz z menu stacji."),
+            .paragraph("Poczta do Ciebie wraca w tej sieci do Twoich stacji odbioru (MPS). Wybierz 2, najwyżej 3 bramki Hybrid przyciskiem „MPS i echo…” nad listą bramek albo w Ustawieniach → Konto Winlink. Zapis idzie przez internet i dociera do bramek w ciągu około doby, więc zrób to, zanim radio-only będzie potrzebne."),
+            .paragraph("Test echo sprawdza całą drogę bez drugiej stacji: w tym samym oknie podaj znak bramki Hybrid i przygotuj test (wiadomość „/ping/”), połącz się radio-only, a po pewnym czasie połącz się radio-only ze swoją stacją MPS. Odpowiedź „Echo from…” trafi do Odebranych. Test nie wyjdzie w zwykłej sesji Winlink ani przez internet; pozostała poczta z „Do wysłania” wychodzi w każdej sesji, także radio-only."),
             .heading("P2P – stacja do stacji"),
             .paragraph("Zakładka P2P łączy się bezpośrednio z inną stacją (znak i częstotliwość VFO, bieżący profil). Wysyłane są tylko wiadomości zaadresowane wyłącznie do tej stacji. „Nasłuch” czeka na połączenia przychodzące. Przełącznik „Tylko P2P” w oknie pisania sprawia, że wiadomość nie trafi na serwer Winlink. Wiadomość musi mieć treść – Pat pomija puste."),
             .heading("Czat"),
@@ -184,6 +187,7 @@ enum HelpContent {
             .paragraph("Radia Icom z USB (np. IC-705, IC-7300, IC-9700) tworzą dwa porty: sterowanie CI-V jest zwykle na pierwszym (np. /dev/cu.usbserial-…20), a drugi służy do innych celów i na polecenia nie odpowiada. Jeśli zainstalowany jest sterownik Silicon Labs, ten sam port może być widoczny drugi raz jako /dev/cu.SLAB_USBtoUART; wybierz jedną nazwę i trzymaj się jej."),
             .heading("Kanał ciągle zajęty"),
             .paragraph("Jeśli Pat długo czeka na wolny kanał, a wodospad pokazuje tylko szum, modem bierze szum odbiornika za ruch na kanale. Wycisz szum w wyjściu audio radia (blokada szumów, w radiach Icom ustawienie USB AF SQL) albo zmniejsz poziom audio z radia."),
+            .paragraph("Ten sam objaw daje filtr radia węższy niż pasmo modemu, np. 600 Hz przy 2300 Hz: modem widzi wtedy stały sygnał i nie zaczyna nadawać. W profilu wybierz filtr „według pasma modemu” albo poszerz filtr w radiu."),
             .heading("Bramka nie odpowiada"),
             .bullets([
                 "Sprawdź propagację i wybierz pasmo odpowiednie do odległości i pory dnia.",
@@ -255,6 +259,7 @@ enum HelpContent {
             .paragraph("A VARA HF profile can use the XaraNext modem (VARA compatible), Mercury, ION-HF or Data2G. Mercury, ION-HF and Data2G connect only to gateways running the same modem (service codes MERCURY, IONHF and DATA2G, e.g. YO4CIL-3, YO4CIL-6 and YO4CIL-5), and the gateway list then shows exactly those. The Maclink waterfall and meters work only with XaraNext; ION-HF shows its own waterfall in a small window. The connection status is shown in the status bar for all modems."),
             .heading("Radio mode"),
             .paragraph("For VARA HF choose DATA-U (PKTUSB) if the radio has a data mode; it is the best setting, because the radio then takes audio from the data input and cuts the microphone. Radios without a data mode, such as the IC-706MKIIG on HF, work in plain USB: then unplug or mute the microphone, turn off the speech processor and set a wide transmit filter. For VARA FM choose FM, or DATA-FM (PKTFM) if the radio has it."),
+            .paragraph("Receive filter (HF): “by modem bandwidth” sets the radio's normal filter for a 500 Hz modem and 3000 Hz for wider ones. “Leave the filter alone” keeps the radio's filter; it must be wider than the modem bandwidth."),
             .heading("PTT"),
             .bullets([
                 "Via CAT server: the modem sends the transmit command to the CAT server (Hamlib rigctld compatible), which keys the radio its own way, e.g. with a CAT command or the RTS line.",
@@ -338,6 +343,8 @@ enum HelpContent {
         HelpTopic(id: "extras", icon: "point.3.connected.trianglepath.dotted", title: "P2P, chat and scheduled connections", blocks: [
             .heading("Radio-only (Hybrid)"),
             .paragraph("The switch above the gateway list changes the network from “Winlink (CMS)” to “Radio-only (Hybrid)”: mail goes through the Hybrid gateway network over the radio, without internet at the gateway. Works only with Hybrid gateways and a callsign without SSID. For a single connection use the station menu."),
+            .paragraph("In this network mail for you returns to your message pickup stations (MPS). Choose 2, at most 3 Hybrid gateways with the “MPS and echo…” button above the gateway list or in Settings → Winlink account. Saving goes over the internet and reaches the gateways within about a day, so do it before you need radio-only."),
+            .paragraph("The echo test checks the whole path without a second station: in the same window enter a Hybrid gateway callsign and prepare the test (a “/ping/” message), connect radio-only, and some time later connect radio-only to your own MPS. The “Echo from…” reply lands in the Inbox. The test is never sent in an ordinary Winlink session or over the internet; other mail in the Outbox goes out in any session, radio-only included."),
             .heading("P2P – station to station"),
             .paragraph("The P2P tab connects directly to another station (callsign and VFO frequency, current profile). Only messages addressed solely to that station are sent. “Listen” waits for incoming connections. The “P2P only” switch in the compose window keeps a message away from the Winlink server. A message needs a body – Pat skips empty ones."),
             .heading("Chat"),
@@ -373,6 +380,7 @@ enum HelpContent {
             .paragraph("Icom radios with USB (e.g. IC-705, IC-7300, IC-9700) create two ports: CI-V control is usually on the first (e.g. /dev/cu.usbserial-…20), the second serves other purposes and does not answer commands. With the Silicon Labs driver installed the same port may also appear as /dev/cu.SLAB_USBtoUART; pick one name and stick to it."),
             .heading("Channel always busy"),
             .paragraph("If Pat keeps waiting for a clear channel while the waterfall shows only noise, the modem takes receiver noise for traffic. Mute the noise on the radio audio output (squelch; on Icom radios the USB AF SQL setting) or lower the radio audio level."),
+            .paragraph("A radio filter narrower than the modem bandwidth, e.g. 600 Hz with 2300 Hz, looks the same: the modem sees a constant signal and never starts transmitting. Choose the “by modem bandwidth” filter in the profile or widen the filter on the radio."),
             .heading("The gateway does not answer"),
             .bullets([
                 "Check propagation and choose a band that suits the distance and time of day.",

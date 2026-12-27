@@ -66,7 +66,8 @@ jako `/dev/cu.SLAB_USBtoUART` — używaj jednej nazwy.
 
 **Kanał ciągle zajęty** — jeśli wodospad pokazuje tylko szum, modem bierze
 szum odbiornika za ruch: wycisz wyjście audio radia przy braku sygnału
-(blokada szumów, *USB AF SQL* w Icomach) albo zmniejsz poziom audio.
+(blokada szumów, *USB AF SQL* w Icomach) albo zmniejsz poziom audio. Tak samo działa filtr radia węższy niż pasmo modemu
+(np. 600 Hz przy 2300 Hz): ustaw w profilu filtr *według pasma modemu*.
 
 **Bramka nie odpowiada** — sprawdź propagację i pasmo, pełną moc bez ALC,
 spróbuj innej bramki.

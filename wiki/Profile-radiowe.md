@@ -7,6 +7,7 @@ narzędzi; za nim idą strojenie, modem, lista bramek i stacja domyślna.
 |---|---|
 | Rodzaj łączności | VARA HF, VARA FM |
 | Tryb radia | HF: DATA-U (PKTUSB) albo USB · FM: FM albo DATA-FM (PKTFM) |
+| Filtr odbiornika | HF: według pasma modemu (500 Hz: zwykły filtr radia, szersze: 3000 Hz) albo nie zmieniaj filtra |
 | Modem | XaraNext (VARA), ARDOP, Mercury, ION-HF, Data2G — zobacz [Modemy](Modemy) |
 | Pasmo | VARA HF: 500 / 2300 / 2750 Hz · VARA FM: narrow / wide · ARDOP: 200–2000 Hz |
 | Sterowanie CAT | zewnętrzny serwer CAT albo wbudowany [Hamlib](Hamlib-PL) |

@@ -1,0 +1,148 @@
+diff --git a/app/app.go b/app/app.go
+index a6b3124..47837ea 100644
+--- a/app/app.go
++++ b/app/app.go
+@@ -94,6 +94,8 @@ type App struct {
+ 	varaHF *vara.Modem
+ 	varaFM *vara.Modem
+ 
++	radioOnlyLink bool // VARA and ARDOP are opened with the "-T" callsign (Winlink Hybrid)
++
+ 	rigs map[string]rig
+ 
+ 	predictor propagation.Predictor
+@@ -260,14 +262,14 @@ func (a *App) Run(ctx context.Context, cmd Command, args []string) {
+ 
+ 	// init forms subsystem
+ 	a.formsMgr = forms.NewManager(forms.Config{
+-		FormsPath:       a.options.FormsPath,
+-		SequencePath:    filepath.Join(directories.StateDir(), "template-sequence-number.json"),
+-		SequenceFormat:  "%03d",
+-		MyCall:          a.options.MyCall,
+-		AppVersion:      buildinfo.AppName + " " + buildinfo.VersionStringShort(),
+-		UserAgent:       buildinfo.UserAgent(),
+-		GPSd:            a.config.GPSd,
+-		LocatorProvider: a,
++		FormsPath:            a.options.FormsPath,
++		SequencePath:         filepath.Join(directories.StateDir(), "template-sequence-number.json"),
++		SequenceFormat:       "%03d",
++		MyCall:               a.options.MyCall,
++		AppVersion:           buildinfo.AppName + " " + buildinfo.VersionStringShort(),
++		UserAgent:            buildinfo.UserAgent(),
++		GPSd:                 a.config.GPSd,
++		LocatorProvider:      a,
+ 		RenderTemplateEditor: web.RenderTemplateEditor,
+ 	})
+ 
+diff --git a/app/connect.go b/app/connect.go
+index 65bf029..d690bf0 100644
+--- a/app/connect.go
++++ b/app/connect.go
+@@ -71,6 +71,27 @@ func (a *App) Connect(connectStr string) (success bool) {
+ 		url.Scheme = a.defaultAX25Method()
+ 	}
+ 
++	// Radio Only?
++	//
++	// This must be known before the modems are initialized: VARA and ARDOP ignore the
++	// userinfo part of the URL, and take the local callsign when they are opened.
++	radioOnly := a.options.RadioOnly
++	if v := url.Params.Get("radio_only"); v != "" {
++		radioOnly, _ = strconv.ParseBool(v)
++	}
++	if radioOnly {
++		if hasSSID(a.options.MyCall) {
++			log.Println("Radio Only does not support callsign with SSID")
++			return
++		}
++
++		if strings.HasPrefix(url.Scheme, MethodAX25) {
++			log.Printf("Radio-Only is not available for %s", url.Scheme)
++			return
++		}
++	}
++	a.setRadioOnlyLink(radioOnly)
++
+ 	// Init TNCs
+ 	switch url.Scheme {
+ 	case MethodAX25AGWPE:
+@@ -125,22 +146,9 @@ func (a *App) Connect(connectStr string) (success bool) {
+ 		}
+ 	}
+ 
+-	// Radio Only?
+-	radioOnly := a.options.RadioOnly
+-	if v := url.Params.Get("radio_only"); v != "" {
+-		radioOnly, _ = strconv.ParseBool(v)
+-	}
+ 	if radioOnly {
+-		if hasSSID(a.options.MyCall) {
+-			log.Println("Radio Only does not support callsign with SSID")
+-			return
+-		}
+-
+-		if strings.HasPrefix(url.Scheme, MethodAX25) {
+-			log.Printf("Radio-Only is not available for %s", url.Scheme)
+-			return
+-		}
+ 		url.SetUser(url.User.Username() + "-T")
++		log.Printf("Radio-Only: calling as %s", a.linkCall())
+ 	}
+ 
+ 	// QSY
+@@ -224,6 +232,37 @@ func (a *App) Connect(connectStr string) (success bool) {
+ 	return
+ }
+ 
++// linkCall returns the callsign used by VARA and ARDOP on the air.
++//
++// Winlink Hybrid stations recognize a radio-only session by the "-T" suffix.
++func (a *App) linkCall() string {
++	if a.radioOnlyLink {
++		return a.options.MyCall + "-T"
++	}
++	return a.options.MyCall
++}
++
++// setRadioOnlyLink closes modems opened with the other link callsign, so that they are
++// initialized again with the right one.
++func (a *App) setRadioOnlyLink(radioOnly bool) {
++	if a.radioOnlyLink == radioOnly {
++		return
++	}
++	a.radioOnlyLink = radioOnly
++	if a.ardop != nil {
++		a.ardop.Close()
++		a.ardop = nil
++	}
++	if a.varaHF != nil {
++		a.varaHF.Close()
++		a.varaHF = nil
++	}
++	if a.varaFM != nil {
++		a.varaFM.Close()
++		a.varaFM = nil
++	}
++}
++
+ func (a *App) qsy(method, addr string) (revert func(), err error) {
+ 	noop := func() {}
+ 	rig, rigName, ok, err := a.VFOForTransport(method)
+@@ -282,7 +321,7 @@ func (a *App) initARDOP() error {
+ 	}
+ 
+ 	var err error
+-	a.ardop, err = ardop.OpenTCP(a.config.Ardop.Addr, a.options.MyCall, a.config.Locator)
++	a.ardop, err = ardop.OpenTCP(a.config.Ardop.Addr, a.linkCall(), a.config.Locator)
+ 	if err != nil {
+ 		return fmt.Errorf("ARDOP TNC initialization failed: %w", err)
+ 	}
+@@ -393,7 +432,7 @@ func (a *App) initVARA(scheme string, conf cfg.VaraConfig) (*vara.Modem, error)
+ 		CmdPort:  conf.CmdPort(),
+ 		DataPort: conf.DataPort(),
+ 	}
+-	m, err := vara.NewModem(scheme, a.options.MyCall, vConf)
++	m, err := vara.NewModem(scheme, a.linkCall(), vConf)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("vara initialization failed: %w", err)
+ 	}

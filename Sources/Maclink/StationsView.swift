@@ -136,6 +136,11 @@ struct StationsView: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
                 .help(L("Radio-only: poczta przez sieć bramek Hybrid, bez internetu po stronie bramki. Działa tylko z bramkami Hybrid i znakiem bez SSID."))
+                if model.networkMode == .radioOnly {
+                    Button(L("MPS i echo…")) { model.showHybrid = true }
+                        .disabled(!model.accountReady)
+                        .help(L("Stacje odbioru poczty radio-only (MPS) i test echo"))
+                }
                 Spacer()
                 Text(L("%ld bramek", list.count))
                     .font(.caption)

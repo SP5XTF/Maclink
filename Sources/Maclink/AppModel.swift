@@ -49,6 +49,9 @@ final class AppModel: ObservableObject {
                 if settings.notifyNewMail { MailNotifier.requestAuthorization() }
                 updateDockBadge()
             }
+            if settings.language != oldValue.language {
+                Loc.applyToSystemMenus(settings.language, changed: true)
+            }
             Loc.language = settings.language
             monitor.style = settings.waterfallStyle
         }
@@ -125,6 +128,11 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(networkMode.rawValue, forKey: "Maclink.networkMode") }
     }
 
+    // Sieć Hybrid: stacje odbioru (MPS) i test echo
+    @Published var showHybrid = false
+    @Published var hybridStations: [HybridStation] = []
+    @Published var hybridBusy = false
+
     // Hamlib (rigctld uruchamiany przez Maclink)
     @Published var rigModels: [RigModel] = []
     /// Czy lista modeli pochodzi z działającego rigctld (a nie z listy wbudowanej).
@@ -188,6 +196,7 @@ final class AppModel: ObservableObject {
         // nie wolno jeszcze odczytywać właściwości obiektu.
         let loaded = Settings.load()
         Loc.language = loaded.language
+        Loc.applyToSystemMenus(loaded.language, changed: false)
         settings = loaded
         let clockFormatter = DateFormatter()
         clockFormatter.dateFormat = "HH:mm:ss.SSS"

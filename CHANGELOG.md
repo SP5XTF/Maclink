@@ -1,5 +1,48 @@
 # Changelog / Historia zmian
 
+## 1.12.2 — 2026-12-27
+
+- **Larger indicators** at the bottom of the window: PTT, busy and connected
+  lamps are bigger and light up with a coloured background; the status text is
+  larger too.
+- The log warning about a radio filter narrower than the modem bandwidth and the
+  help now explain its other effect: the modem sees the channel as busy all the
+  time, so the call never starts. The filter itself was fixed in 1.12.0.
+  / Większe wskaźniki PTT, zajętości i połączenia na dole okna. Ostrzeżenie
+  o za wąskim filtrze i pomoc wyjaśniają, że modem widzi wtedy stale zajęty
+  kanał i nie zaczyna wywołania (sam filtr poprawiono w 1.12.0).
+
+## 1.12.1 — 2026-12-27
+
+- **Menu language:** on a Mac set to a language other than English or Polish the
+  window was in English, but the standard macOS menus (File, Edit, Window…) were
+  in Polish. They are now in English too, and so are the microphone and location
+  permission prompts. The language chosen in Settings also applies to these
+  menus after restarting Maclink. / Standardowe menu macOS i pytania o zgodę są
+  po angielsku, gdy system jest w innym języku niż polski; język wybrany
+  w Ustawieniach obejmuje też te menu po ponownym uruchomieniu programu.
+
+## 1.12.0 — 2026-12-26
+
+- **Radio-only (Hybrid) fix:** VARA and ARDOP now call with the `-T` callsign
+  that tells a Hybrid gateway the session is radio-only. Pat 1.0.1 ignored it
+  for these modems, so radio-only sessions ran as ordinary Winlink ones.
+- **Message pickup stations (MPS):** a new window (*MPS and echo…* above the
+  gateway list, or Settings → Winlink account) lists the Hybrid gateways and
+  saves up to 3 as your pickup stations. Needs the internet.
+- **Echo test:** prepares a `/ping/` message to a Hybrid gateway and shows when
+  the “Echo from…” reply is back. It is held back from ordinary Winlink and
+  internet sessions.
+- **Receive filter on HF** follows the modem bandwidth: the radio's normal
+  filter for 500 Hz, 3000 Hz for wider modems (an FT-710 in DATA-U got 600 Hz
+  every time). A profile can also leave the filter alone. The log shows the
+  width and warns when it is narrower than the modem bandwidth.
+
+  / Poprawka radio-only (Hybrid): VARA i ARDOP wołają znakiem z `-T`, wcześniej
+  Pat go pomijał i sesje szły jak zwykłe. Wybór stacji odbioru (MPS). Test echo
+  (`/ping/`) w sieci Hybrid. Filtr odbiornika na KF według pasma modemu albo bez
+  zmian; log podaje szerokość i ostrzega przed za wąskim filtrem.
+
 ## 1.11.9 — 2026-12-21
 
 - Clearer message when the modem audio loop stutters while transmitting through

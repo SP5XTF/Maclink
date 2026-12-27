@@ -13,7 +13,7 @@ Skrypt pobiera i buduje przypięte wersje:
 
 | Składnik | Wersja | Miejsce |
 |---|---|---|
-| Pat | v1.0.1 | `~/src/pat` |
+| Pat | v1.0.1 + `pat-patches/` | `~/src/pat` |
 | XaraNext | 1.0.0 (commit 414e4f3) + `xara-patches/` | `~/xaranext` |
 | Hamlib | 4.7.2 (sprawdzana suma SHA-256) | `~/src/hamlib-4.7.2` |
 | VOACAP (voacapl) | 0.7.5 (commit c12a98b) | `~/src/voacapl` |
@@ -28,6 +28,9 @@ Skrypt pobiera i buduje przypięte wersje:
   z `xara-patches/`. Obecna łatka dodaje ścieżkę dźwięku AUHAL (używaną tylko
   wtedy, gdy AudioQueue nie działa) i sprawia, że PTT przez rigctld ponawia
   chwilowy błąd CAT, zamiast od razu zrywać połączenie.
+- **Pat** jest tak samo ustawiany na przypiętą wersję (`checkout -f`, lokalne
+  zmiany w `~/src/pat` są odrzucane) i dostaje łatkę z `pat-patches/`:
+  w sesjach radio-only VARA i ARDOP dostają znak z `-T`.
 - **ardopcf** sam nie obsługuje dźwięku na macOS: `ardop-macos/` zawiera
   `MacSound.c` (jego warstwa ALSA przeniesiona na miniaudio/CoreAudio) i małą
   nakładkę na miniaudio. PTT obsługuje Pat przez serwer CAT Maclinka.

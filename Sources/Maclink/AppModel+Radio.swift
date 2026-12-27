@@ -16,7 +16,8 @@ extension AppModel {
         case .some(false): split = L("wyłączony")
         case .none: split = L("nieznany")
         }
-        return "\(Station.formatKHz(state.frequencyHz)) kHz, \(state.mode), split \(split)"
+        let filter = state.passband > 0 ? ", " + L("filtr %ld Hz", state.passband) : ""
+        return "\(Station.formatKHz(state.frequencyHz)) kHz, \(state.mode)\(filter), split \(split)"
     }
 
     func present(_ state: RigState) {
@@ -56,11 +57,16 @@ extension AppModel {
     func setRig(dialHz: Int, callsign: String? = nil) async -> RigState? {
         guard await ensureCATServer() else { return nil }
         let client = rig
-        let mode = settings.profile.rigMode
+        let profile = settings.profile
+        let mode = profile.rigMode
+        let widths = profile.filterCandidates
         addLog("CAT", L("ustawiam tryb %@ i VFO %@ kHz", mode, Station.formatKHz(dialHz)))
         do {
-            let state = try await Task.detached { try client.tune(mode: mode, hz: dialHz) }.value
+            let state = try await Task.detached { try client.tune(mode: mode, hz: dialHz, widths: widths) }.value
             present(state)
+            if profile.filterTooNarrow(passband: state.passband) {
+                addLog("CAT", L("UWAGA: filtr radia (%ld Hz) jest węższy niż pasmo modemu (%ld Hz) i obcina odbiór. Modem może wtedy stale zgłaszać zajęty kanał i nie zacząć nadawać. Ustaw szerszy filtr w radiu.", state.passband, profile.signalBandwidth ?? 0))
+            }
             // Kanał FM (simpleks, subton) zaraz po strojeniu, także gdy kontrola niżej przerwie
             // połączenie: DUP−/DUP+ zostawione przez inny program ma zniknąć w każdym przypadku.
             if settings.profile.kind == .fm, settings.profile.setsFMChannel {
@@ -332,6 +338,8 @@ extension AppModel {
             addLog("PAT", L("BŁĄD: brak hasła Winlink. Skonfiguruj konto w Ustawieniach."))
             return false
         }
+        // Test echo ma sens tylko w sesji radio-only; Pat wysłałby go w każdej.
+        if !P2P.isRadioOnly(target) { holdEchoTests() }
         addLog("PAT", "pat connect '\(target)'")
         do {
             let process = try ManagedProcess(
@@ -364,12 +372,14 @@ extension AppModel {
                     case .exit(let status):
                         self.patRunning = false
                         self.pat = nil
+                        self.releaseEchoTests()
                         self.addLog("PAT", L("pat zakończył pracę (kod %d)", status))
                     }
                 }
             }
             return true
         } catch {
+            releaseEchoTests()
             addLog("PAT", L("BŁĄD uruchomienia pat: %@", error.localizedDescription))
             return false
         }

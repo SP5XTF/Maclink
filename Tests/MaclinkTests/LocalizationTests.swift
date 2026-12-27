@@ -49,6 +49,29 @@ final class LocalizationTests: XCTestCase {
         }
     }
 
+    /// Okno i menu macOS mają wybierać ten sam język.
+    func testSystemLanguage() {
+        XCTAssertEqual(Loc.systemLanguage(preferred: ["pl-PL", "en-US"]), "pl")
+        XCTAssertEqual(Loc.systemLanguage(preferred: ["en-GB", "pl-PL"]), "en")
+        XCTAssertEqual(Loc.systemLanguage(preferred: ["nl-NL"]), "en", "język spoza listy: angielski")
+        XCTAssertEqual(Loc.systemLanguage(preferred: ["de-DE", "pl-PL", "en-US"]), "pl")
+        XCTAssertEqual(Loc.systemLanguage(preferred: []), "en")
+    }
+
+    func testChosenLanguageReachesSystemMenus() throws {
+        let suite = "maclink-test-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func saved() -> [String]? { defaults.persistentDomain(forName: suite)?["AppleLanguages"] as? [String] }
+
+        Loc.applyToSystemMenus(.en, changed: true, defaults: defaults)
+        XCTAssertEqual(saved(), ["en"])
+        Loc.applyToSystemMenus(.system, changed: false, defaults: defaults)
+        XCTAssertEqual(saved(), ["en"], "start programu nie kasuje języka z Ustawień systemowych")
+        Loc.applyToSystemMenus(.system, changed: true, defaults: defaults)
+        XCTAssertNil(saved())
+    }
+
     func testSwitchingLanguage() {
         Loc.language = .pl
         XCTAssertEqual(L("Połącz"), "Połącz")

@@ -13,7 +13,7 @@ The script fetches and builds pinned versions:
 
 | Component | Version | Location |
 |---|---|---|
-| Pat | v1.0.1 | `~/src/pat` |
+| Pat | v1.0.1 + `pat-patches/` | `~/src/pat` |
 | XaraNext | 1.0.0 (commit 414e4f3) + `xara-patches/` | `~/xaranext` |
 | Hamlib | 4.7.2 (SHA-256 checked) | `~/src/hamlib-4.7.2` |
 | VOACAP (voacapl) | 0.7.5 (commit c12a98b) | `~/src/voacapl` |
@@ -26,6 +26,9 @@ The script fetches and builds pinned versions:
 - **XaraNext** is checked out at the pinned commit (`checkout -f`, local changes
   in `~/xaranext` are discarded) and every patch in `xara-patches/` is applied.
   The current patch adds an AUHAL audio path (used only when AudioQueue fails) and makes rigctld PTT retry a transient CAT hiccup instead of aborting the call.
+- **Pat** is likewise set to the pinned version (`checkout -f`, local changes in
+  `~/src/pat` are discarded) and gets the patch from `pat-patches/`: in
+  radio-only sessions VARA and ARDOP receive the callsign with `-T`.
 - **ardopcf** has no macOS audio of its own: `ardop-macos/` contains
   `MacSound.c` (its ALSA layer moved to miniaudio/CoreAudio) and a small
   miniaudio wrapper. PTT is done by Pat through Maclink's CAT server.

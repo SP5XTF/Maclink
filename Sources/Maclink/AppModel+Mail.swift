@@ -47,6 +47,8 @@ extension AppModel {
             }
         }
         guard let store else { return }
+        // Testy echo odłożone na czas sesji, której nie dokończono (np. zamknięcie aplikacji).
+        if !patRunning { store.releaseEchoTests() }
         let loaded = await Task.detached { (store.loadAll(), store.customFolders()) }.value
         folders = loaded.0
         customFolders = loaded.1

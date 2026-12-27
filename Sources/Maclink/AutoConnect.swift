@@ -107,7 +107,9 @@ extension AppModel {
             note(L("pominięto: włączony nasłuch P2P"))
             return
         }
-        if settings.autoConnect.onlyWithOutbox, messages(in: .outbox).isEmpty {
+        // Test echo czeka na sesję radio-only i nie jest powodem do zwykłego połączenia.
+        let waiting = messages(in: .outbox).filter { networkMode == .radioOnly || !EchoTest.isRequest($0) }
+        if settings.autoConnect.onlyWithOutbox, waiting.isEmpty {
             note(L("pominięto: nic nie czeka w „Do wysłania”"))
             return
         }

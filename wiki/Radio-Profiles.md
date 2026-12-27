@@ -7,6 +7,7 @@ toolbar; tuning, modem, gateway list and default station follow it.
 |---|---|
 | Link type | VARA HF, VARA FM |
 | Radio mode | HF: DATA-U (PKTUSB) or USB · FM: FM or DATA-FM (PKTFM) |
+| Receive filter | HF: by modem bandwidth (500 Hz: the radio's normal filter, wider: 3000 Hz) or leave the filter alone |
 | Modem | XaraNext (VARA), ARDOP, Mercury, ION-HF, Data2G — see [Modems](Modems) |
 | Bandwidth | VARA HF: 500 / 2300 / 2750 Hz · VARA FM: narrow / wide · ARDOP: 200–2000 Hz |
 | CAT control | external CAT server or built-in [Hamlib](Hamlib) |

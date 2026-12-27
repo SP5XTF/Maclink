@@ -19,6 +19,31 @@ enum PTTMethod: String, Codable, CaseIterable, Identifiable {
 }
 
 /// Komplet ustawień jednego radia: CAT, dźwięk, PTT, modem i stacja domyślna.
+/// Filtr odbiornika przy strojeniu radia na KF (szerokość w poleceniu `M` rigctld).
+enum FilterWidth: String, Codable, CaseIterable, Identifiable {
+    /// Według pasma modemu: do 500 Hz zwykły filtr radia, dla szerszych modemów 3000 Hz.
+    case auto
+    /// Maclink ustawia tylko tryb, a filtr zostaje taki, jaki jest w radiu.
+    case keep
+
+    var id: String { rawValue }
+
+    /// Hamlib: „zwykła” szerokość dla trybu. W FT-710 w DATA-U to 600 Hz.
+    static let normal = 0
+    /// Hamlib (RIG_PASSBAND_NOCHANGE): nie zmieniaj szerokości.
+    static let unchanged = -1
+    /// Filtr dla modemów szerszych niż 500 Hz (najszerszy, VARA 2750, zajmuje 2750 Hz).
+    static let wide = 3000
+
+    /// Szerokości do wypróbowania po kolei dla modemu o podanym paśmie.
+    func candidates(signalHz: Int) -> [Int] {
+        switch self {
+        case .auto: return signalHz <= 500 ? [Self.normal, Self.wide] : [Self.wide, Self.unchanged, Self.normal]
+        case .keep: return [Self.unchanged, Self.normal]
+        }
+    }
+}
+
 struct RadioProfile: Codable, Equatable, Identifiable {
     var id = UUID()
     var name = "FT-710 (HF)"
@@ -46,6 +71,8 @@ struct RadioProfile: Codable, Equatable, Identifiable {
     var fmWide = false
     /// Tryb radia (nazwa Hamlib) dla VARA HF: PKTUSB (DATA-U) albo USB dla radiów bez trybu danych.
     var hfRigMode = "PKTUSB"
+    /// Szerokość filtra odbiornika ustawiana razem z trybem (tylko KF).
+    var filterWidth: FilterWidth = .auto
     /// Tryb radia (nazwa Hamlib) dla VARA FM: FM albo PKTFM (DATA-FM).
     var fmRigMode = "FM"
     /// Łącz bez czekania na wolny kanał (opcja Pat --ignore-busy). Dla radiów, w których
@@ -100,6 +127,29 @@ struct RadioProfile: Codable, Equatable, Identifiable {
 
     /// Modem faktycznie używany: Mercury tylko dla VARA HF.
     var activeModem: ModemKind { kind == .hf ? modem : .xara }
+
+    /// Pasmo zajmowane przez sygnał modemu w Hz; nil dla FM (filtra FM nie ruszamy).
+    /// Mercury, ION-HF i Data2G same dobierają pasmo, więc liczymy je jak szerokie.
+    var signalBandwidth: Int? {
+        guard kind == .hf else { return nil }
+        switch activeModem {
+        case .xara: return bandwidth
+        case .ardop: return ardopBandwidth
+        case .mercury, .ion, .data2g: return 2300
+        }
+    }
+
+    /// Szerokości filtra do wypróbowania przy ustawianiu trybu.
+    var filterCandidates: [Int] {
+        guard let signalBandwidth else { return [FilterWidth.normal, FilterWidth.wide] }
+        return filterWidth.candidates(signalHz: signalBandwidth)
+    }
+
+    /// Czy filtr odczytany z radia obcina sygnał modemu (0 = radio nie podało szerokości).
+    func filterTooNarrow(passband: Int) -> Bool {
+        guard let signalBandwidth, passband > 0 else { return false }
+        return passband < signalBandwidth
+    }
 
     /// Tryb radia ustawiany przez CAT.
     var rigMode: String {
@@ -198,6 +248,7 @@ struct RadioProfile: Codable, Equatable, Identifiable {
         ardopBandwidth = try c.decodeIfPresent(Int.self, forKey: .ardopBandwidth) ?? ardopBandwidth
         fmWide = try c.decodeIfPresent(Bool.self, forKey: .fmWide) ?? fmWide
         hfRigMode = try c.decodeIfPresent(String.self, forKey: .hfRigMode) ?? hfRigMode
+        filterWidth = try c.decodeIfPresent(FilterWidth.self, forKey: .filterWidth) ?? filterWidth
         fmRigMode = try c.decodeIfPresent(String.self, forKey: .fmRigMode) ?? fmRigMode
         ignoreBusy = try c.decodeIfPresent(Bool.self, forKey: .ignoreBusy) ?? ignoreBusy
         setsFMChannel = try c.decodeIfPresent(Bool.self, forKey: .setsFMChannel) ?? setsFMChannel
@@ -229,6 +280,10 @@ struct Settings: Codable, Equatable {
     var forceAUHALAudio = false
     /// Klucz API Winlink dla zamówień listy bramek przez radio (wydawany programom przez Winlink Development Team).
     var winlinkAPIKey = ""
+    /// Sieć Hybrid: moje stacje odbioru (MPS) z ostatniego odczytu lub zapisu w systemie Winlink.
+    var mps: [String] = []
+    /// Kiedy Maclink ostatnio zmienił MPS (bramki Hybrid poznają zmianę w ciągu około doby).
+    var mpsChanged: Date?
     /// Połączenia cykliczne z ulubionymi stacjami.
     var autoConnect = AutoConnectSettings()
     var profiles: [RadioProfile] = [.ft710, .ic706]
@@ -473,6 +528,8 @@ extension Settings {
         checkForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdates) ?? checkForUpdates
         forceAUHALAudio = try c.decodeIfPresent(Bool.self, forKey: .forceAUHALAudio) ?? forceAUHALAudio
         winlinkAPIKey = try c.decodeIfPresent(String.self, forKey: .winlinkAPIKey) ?? winlinkAPIKey
+        mps = try c.decodeIfPresent([String].self, forKey: .mps) ?? mps
+        mpsChanged = try c.decodeIfPresent(Date.self, forKey: .mpsChanged)
         autoConnect = try c.decodeIfPresent(AutoConnectSettings.self, forKey: .autoConnect) ?? autoConnect
         activeProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeProfileID)
 
