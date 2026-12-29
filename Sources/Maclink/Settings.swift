@@ -18,7 +18,6 @@ enum PTTMethod: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// Komplet ustawień jednego radia: CAT, dźwięk, PTT, modem i stacja domyślna.
 /// Filtr odbiornika przy strojeniu radia na KF (szerokość w poleceniu `M` rigctld).
 enum FilterWidth: String, Codable, CaseIterable, Identifiable {
     /// Według pasma modemu: do 500 Hz zwykły filtr radia, dla szerszych modemów 3000 Hz.
@@ -44,6 +43,7 @@ enum FilterWidth: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// Komplet ustawień jednego radia: CAT, dźwięk, PTT, modem i stacja domyślna.
 struct RadioProfile: Codable, Equatable, Identifiable {
     var id = UUID()
     var name = "FT-710 (HF)"

@@ -1,5 +1,24 @@
 # Changelog / Historia zmian
 
+## 1.12.3 — 2026-12-29
+
+- **Report for the author** (Log tab or the Help menu): describe the problem,
+  save one text file and send it by Mail, Messages or AirDrop. It contains the
+  program and macOS versions, the Mac model, the active radio profile, audio
+  devices and ports, and the log. API keys, e-mail addresses outside
+  winlink.org and the Mac account name are removed. Maclink sends nothing by
+  itself.
+- The log is also kept on disk (`~/Library/Logs/Maclink`), so the report
+  includes the previous run, e.g. after a crash. *Clear* deletes both copies.
+- Clean-up: unused code and translations removed, comments and documentation
+  corrected. No change to sound, CAT or PTT.
+  / Raport dla autora (zakładka Log albo menu Pomoc): opis problemu, dane
+  programu i Maca, profil radiowy i log w jednym pliku, gotowym do wysłania
+  pocztą, przez Wiadomości albo AirDrop. Klucze API, adresy e-mail spoza
+  winlink.org i nazwa konta na Macu są usuwane. Log jest też na dysku, więc
+  raport obejmuje poprzednie uruchomienie. Usunięto nieużywany kod
+  i poprawiono dokumentację; dźwięk, CAT i PTT bez zmian.
+
 ## 1.12.2 — 2026-12-27
 
 - **Larger indicators** at the bottom of the window: PTT, busy and connected

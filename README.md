@@ -60,7 +60,7 @@ and only enters a Winlink account.
 - Live status: link speed, bytes sent/received, current message progress
 - Internet (telnet) connection to the Winlink CMS
 - Built-in help, user interface in English and Polish
-- Log and optional per-session diagnostics (report, modem log, recording)
+- Log, a ready-to-send problem report, and optional per-session diagnostics (report, modem log, recording)
 
 ## Tested on air
 
@@ -108,8 +108,9 @@ swift test         # unit tests
 The script downloads and builds pinned versions: Pat v1.0.1, XaraNext 1.0.0,
 Hamlib 4.7.2 (checksum verified), VOACAP (voacapl 0.7.5), Mercury v1.9.24,
 ION-HF v0.1.0-alpha.6 and Data2G v0.5.1, ARDOP ardopcf 1.0.4.1.3 (with the macOS audio layer from `ardop-macos/`). Users of the `.dmg` need none of these
-tools. XaraNext gets Maclink's patch from `xara-patches/` (an AUHAL audio path
-used only when the standard one fails to start). Signing with a Developer ID and
+tools. XaraNext gets Maclink's patch from `xara-patches/` (an AUHAL audio path,
+used when the standard one fails or when forced in Settings, and a PTT retry after
+a CAT error), and Pat the one from `pat-patches/` (the `-T` callsign in radio-only sessions). Signing with a Developer ID and
 notarization are optional, see [Building](../../wiki/Building).
 
 **Releasing.** Set `VERSION` in `build-app.sh`, add a `## <version> — <date>`

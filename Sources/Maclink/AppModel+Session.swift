@@ -278,7 +278,6 @@ extension AppModel {
         NSWorkspace.shared.open(URL(fileURLWithPath: directory))
     }
 
-    /// Wywoływane przy zamykaniu aplikacji: zwalnia PTT i zamyka pliki.
     /// Przed wyjściem z aplikacji: przerywa Pat, modem i rigctld (PTT zostaje zwolnione),
     /// czeka na nie najwyżej 2 s, a te, które nie zdążyły, zamyka siłowo.
     func prepareForQuit() async {
@@ -293,10 +292,12 @@ extension AppModel {
         hamlib?.forceKill()
     }
 
+    /// Wywoływane przy zamykaniu aplikacji: zwalnia PTT i zamyka pliki.
     func shutdown() {
         pat?.interrupt()
         xara?.interrupt()
         stopCATServer()
         stopRelays()
+        logFile.flush()
     }
 }

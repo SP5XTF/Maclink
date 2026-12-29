@@ -1,6 +1,5 @@
 import Foundation
 
-/// Skrzynki Pat. Wartość to nazwa podkatalogu w skrzynce pocztowej.
 /// Folder skrzynki: jeden z folderów Pat (in, out, sent, archive) albo folder własny
 /// Maclink w podkatalogu „maclink-folders” skrzynki. `rawValue` to ścieżka względem
 /// katalogu skrzynki danego znaku.

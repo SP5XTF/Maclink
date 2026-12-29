@@ -1,6 +1,6 @@
 # Maclink: opis projektu dla osoby lub agenta przejmującego pracę
 
-Stan na wersję 1.12.2 (27 grudnia 2026). Ten plik nie zawiera kluczy ani danych testerów i może być w publicznym repozytorium.
+Stan na wersję 1.12.3 (29 grudnia 2026). Ten plik nie zawiera kluczy ani danych testerów i może być w publicznym repozytorium.
 
 ## 1. Co to jest
 
@@ -55,6 +55,7 @@ Porty lokalne:
 | Konfiguracja Pat | `~/Library/Application Support/Maclink/pat-config.json` |
 | Skrzynka | `~/Library/Application Support/pat/mailbox/<znak>` |
 | Raporty sesji (po włączeniu diagnostyki) | `~/Maclink-sesje` |
+| Log bieżącego i poprzedniego uruchomienia | `~/Library/Logs/Maclink` |
 
 ## 3. Mapa kodu (`Sources/Maclink`)
 
@@ -72,9 +73,10 @@ Porty lokalne:
 | P2P, czat, harmonogram | `P2P.swift`, `Chat.swift`, `AutoConnect.swift` i ich widoki |
 | Historia, ulubione | `Records.swift`, `AppModel+Records.swift` |
 | Teksty | `Localization.swift`, `HelpContent.swift` |
+| Raport dla autora, log na dysku | `TesterReport.swift`, `TesterReportView.swift` |
 | Aktualizacje | `Updates.swift` |
 
-Testy są w `Tests/MaclinkTests` (143 funkcje testowe w 22 plikach).
+Testy są w `Tests/MaclinkTests` (160 funkcji testowych w 24 plikach).
 
 ## 4. Decyzje, których nie należy odwracać bez powodu
 
@@ -137,8 +139,9 @@ Testy są w `Tests/MaclinkTests` (143 funkcje testowe w 22 plikach).
 | Czat | brak potwierdzonego testu na żywo |
 | Radio-only, MPS, test echo (1.12.0) | bez próby w eterze i na serwerze Winlink; „-T” sprawdzone na atrapie VARA i na `ardopcf` |
 | Filtr według pasma modemu (1.12.0) | sprawdzony z `rigctld` i emulowanym FT-710, bez próby na radiu |
+| Raport dla autora (1.12.3) | treść i log na dysku sprawdzone testami na Linuksie, okno i „Wyślij…” bez próby na Macu |
 
-Wersje od 1.12.0 do 1.12.2 zostały przygotowane bez dostępu do macOS. Pierwszy krok po przejęciu: `swift test` i `./build-app.sh` na Macu.
+Wersje od 1.12.0 do 1.12.3 zostały przygotowane bez dostępu do macOS. Pierwszy krok po przejęciu: `swift test` i `./build-app.sh` na Macu.
 
 ## 7. Otwarte sprawy, w proponowanej kolejności
 
@@ -166,7 +169,7 @@ Komunikat z 1.11.9 radzi zwiększyć bufor nadawania i sprawdzić USB. Jeśli hi
 
 ### 7.2 Repozytorium bez `.github` i `.gitignore`
 
-Na GitHubie brakuje obu (stan z 23 grudnia 2026), prawdopodobnie dlatego, że Finder ukrywa nazwy zaczynające się od kropki. Skutki: nie działają testy i budowanie wydań w Actions, a `winlink-key.txt` nie jest chroniony przed przypadkowym dodaniem. Trzeba je dodać przez `git add .gitignore .github`.
+Na GitHubie brakuje obu (stan z 29 grudnia 2026), prawdopodobnie dlatego, że Finder ukrywa nazwy zaczynające się od kropki. Skutki: nie działają testy i budowanie wydań w Actions, a `winlink-key.txt` nie jest chroniony przed przypadkowym dodaniem. Trzeba je dodać przez `git add .gitignore .github`.
 
 Dopóki `release.yml` nie działa, archiwa źródeł Hamlib, Mercury i Data2G trzeba dołączać do wydań ręcznie, bo tak obiecuje `THIRD-PARTY-NOTICES.md`.
 
@@ -176,8 +179,6 @@ Zamawianie listy bramek przez radio wymaga klucza wydanego dla Maclinka przez Wi
 
 ### 7.4 Dokumentacja
 
-- `README.md` i `README.pl.md` opisują łatkę XaraNext nieaktualnie: AUHAL działa też po zapamiętaniu karty i po wymuszeniu w Ustawieniach, a łatka dodatkowo ponawia PTT po chwilowym błędzie CAT.
-- `THIRD-PARTY-NOTICES.md` mówi, że składniki są bez zmian, choć XaraNext jest łatany (tabela już o tym mówi), a `ardopcf` dostaje własną warstwę dźwięku.
 - Część znaczników git nie zgadza się z `VERSION` w tym samym commicie (v1.10.1, v1.10.3, v1.10.13). `release.yml` odrzuci taki znacznik.
 
 ### 7.5 Dalszy rozwój, bez ustalonego terminu

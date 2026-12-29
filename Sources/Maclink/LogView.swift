@@ -13,6 +13,7 @@ struct LogView: View {
                 Text("Log")
                     .font(.headline)
                 Spacer()
+                TesterReportButton()
                 Button(L("Zapisz do pliku…")) { saveLog() }
                 Button(L("Wyczyść")) { model.clearLog() }
             }

@@ -439,7 +439,6 @@ extension AppModel {
 
     // MARK: - Urządzenia dźwiękowe i modem
 
-
     func refreshAudioDevices() {
         inputDevices = AudioDevices.inputs()
         outputDevices = AudioDevices.outputs()
@@ -586,7 +585,7 @@ extension AppModel {
         // Pusty plik ustawień Maclink: ustawienia Mercury z innych programów nie mieszają się z naszymi.
         let configPath = PatConfig.directory + "/mercury.ini"
         if !FileManager.default.fileExists(atPath: configPath) {
-            FileManager.default.createFile(atPath: configPath, contents: Data("; Maclink\n".utf8))
+            _ = FileManager.default.createFile(atPath: configPath, contents: Data("; Maclink\n".utf8))
         }
         let args = MercuryCommand.arguments(capture: capture, playback: playback, profile: settings.profile,
                                             cat: catEndpoint, configPath: configPath, logPath: logPath)

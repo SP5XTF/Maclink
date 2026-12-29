@@ -150,8 +150,6 @@ struct RigctlClient {
         }
     }
 
-    /// Współczynnik fali stojącej (SWR) z radia, polecenie `l SWR`. Ma sens w czasie nadawania;
-    /// radio albo serwer bez tej funkcji odpowiada błędem (RigError.rig).
     /// ALC nadajnika (Hamlib: 0…1). Nil, gdy radio nie podało liczby.
     func readALC() throws -> Double? {
         try withConnection { fd -> Double? in
@@ -160,6 +158,8 @@ struct RigctlClient {
         }
     }
 
+    /// Współczynnik fali stojącej (SWR) z radia, polecenie `l SWR`. Ma sens w czasie nadawania;
+    /// radio albo serwer bez tej funkcji odpowiada błędem (RigError.rig).
     func readSWR() throws -> Double? {
         try withConnection { fd -> Double? in
             let lines = try exchange(fd, "l SWR", expectedLines: 1)

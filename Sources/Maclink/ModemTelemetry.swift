@@ -304,7 +304,6 @@ enum WaterfallPalette {
     }
 }
 
-
 // MARK: - Ramki modemu (lampki jak w programach modemowych)
 
 /// Rodzaj ramki widocznej w dzienniku modemu.

@@ -45,7 +45,7 @@ tylko dane konta Winlink.
 - stan na bieżąco: prędkość łącza, bajty wysłane i odebrane, postęp wiadomości
 - połączenie z Winlink CMS przez internet (telnet)
 - wbudowana pomoc, interfejs po polsku i po angielsku
-- log i opcjonalna diagnostyka sesji (raport, dziennik modemu, nagranie)
+- log, gotowy do wysłania raport o problemie i opcjonalna diagnostyka sesji (raport, dziennik modemu, nagranie)
 
 ## Sprawdzone w eterze
 
@@ -94,8 +94,9 @@ swift test         # testy jednostkowe
 Skrypt pobiera i buduje przypięte wersje: Pat v1.0.1, XaraNext 1.0.0, Hamlib
 4.7.2 (z kontrolą sumy), VOACAP (voacapl 0.7.5), Mercury v1.9.24, ION-HF
 v0.1.0-alpha.6 i Data2G v0.5.1, ARDOP ardopcf 1.0.4.1.3 (z warstwą dźwięku macOS z `ardop-macos/`). Użytkownik `.dmg` nie potrzebuje żadnego z tych
-narzędzi. XaraNext dostaje łatkę Maclinka z `xara-patches/` (zapasowa ścieżka
-dźwięku AUHAL, używana tylko wtedy, gdy zwykła nie wystartuje). Podpis Developer
+narzędzi. XaraNext dostaje łatkę Maclinka z `xara-patches/` (ścieżka dźwięku AUHAL,
+używana, gdy zwykła zawiedzie albo po wymuszeniu w Ustawieniach, i ponowienie PTT
+po błędzie CAT), a Pat łatkę z `pat-patches/` (znak z `-T` w sesjach radio-only). Podpis Developer
 ID i notaryzacja są opcjonalne, zobacz [Budowanie](../../wiki/Budowanie).
 
 **Wydanie.** Ustaw `VERSION` w `build-app.sh`, dodaj w `CHANGELOG.md` sekcję

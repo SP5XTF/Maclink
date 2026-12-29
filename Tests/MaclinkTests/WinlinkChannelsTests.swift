@@ -23,8 +23,6 @@ final class WinlinkChannelsTests: XCTestCase {
         XCTAssertEqual(channels[3].modeName, "VARA 2750")
         XCTAssertNil(channels[1].modeName, "Pactor (19) nie jest VARA")
         XCTAssertNil(WinlinkChannelList.parse(body: "Zwykła wiadomość"))
-        XCTAssertTrue(WinlinkChannelList.isChannelMessage(from: "SERVICE", subject: "INQUIRY: E8H2DW6LDH5A"))
-        XCTAssertFalse(WinlinkChannelList.isChannelMessage(from: "SP5KAB", subject: "INQUIRY: X"))
     }
 
     func testStationsForProfileAndBand() throws {
@@ -66,10 +64,10 @@ final class WinlinkChannelsTests: XCTestCase {
         XCTAssertFalse(ChannelListRequest.isValidKey(String(repeating: "Z", count: 32)))
     }
 
-    func testFallsBackToPatKey() {
-        XCTAssertNil(ChannelListRequest.effectiveKey(""))
-        XCTAssertNil(ChannelListRequest.effectiveKey("zly"))
-        XCTAssertEqual(ChannelListRequest.effectiveKey(" 0123456789ABCDEF0123456789ABCDEF "), "0123456789ABCDEF0123456789ABCDEF")
+    func testResolvedKey() {
+        XCTAssertNil(ChannelListRequest.resolvedKey(userEntered: ""), "kopia bez wbudowanego klucza")
+        XCTAssertNil(ChannelListRequest.resolvedKey(userEntered: "zly"))
+        XCTAssertEqual(ChannelListRequest.resolvedKey(userEntered: " 0123456789ABCDEF0123456789ABCDEF "), "0123456789ABCDEF0123456789ABCDEF")
     }
 
     func testResolvedKeyPrefersUserEntered() {

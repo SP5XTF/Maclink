@@ -75,5 +75,9 @@ spróbuj innej bramki.
 **Porty 8310/8311 zajęte** — Maclink przekazuje na nich ruch Pat ↔ modem;
 zamknij program, który ich używa.
 
-**Zgłaszanie problemu** — włącz Ustawienia → Diagnostyka, powtórz próbę
-i dołącz raport z `~/Maclink-sesje` do zgłoszenia (usuń prywatne dane).
+**Zgłaszanie problemu** — zakładka Log albo menu Pomoc → *Raport dla autora…*:
+opisz problem, zapisz plik i wyślij go. Zawiera ustawienia aktywnego profilu
+i log z tego i poprzedniego uruchomienia, bez hasła i klucza API; mogą w nim być
+znaki stacji i tematy wiadomości. Przy kłopotach z dźwiękiem włącz też
+Ustawienia → Diagnostyka, powtórz próbę i dołącz pliki z `~/Maclink-sesje`.
+Zgłoszenia na GitHubie są publiczne: najpierw usuń prywatne dane.

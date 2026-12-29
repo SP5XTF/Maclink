@@ -1,0 +1,10 @@
+# Budowanie
+build/
+.build/
+*.dmg
+
+# Klucz programu Winlink wbudowywany przy budowaniu (nie wrzucać do repozytorium)
+winlink-key.txt
+
+# System
+.DS_Store

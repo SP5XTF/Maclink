@@ -85,6 +85,7 @@ struct MaclinkApp: App {
             }
             CommandGroup(replacing: .help) {
                 HelpMenuButton()
+                TesterReportButton()
             }
         }
 
@@ -92,5 +93,11 @@ struct MaclinkApp: App {
             HelpView()
                 .environmentObject(model)
         }
+
+        Window(L("Raport dla autora"), id: "report") {
+            TesterReportView()
+                .environmentObject(model)
+        }
+        .windowResizability(.contentMinSize)
     }
 }

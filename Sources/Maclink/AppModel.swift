@@ -10,7 +10,6 @@ struct LogLine: Identifiable {
     let text: String
 }
 
-/// Szkic nowej wiadomości przekazywany do okna pisania.
 /// Źródło listy bramek.
 enum StationSource: String, CaseIterable, Identifiable {
     case pat
@@ -18,6 +17,7 @@ enum StationSource: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+/// Szkic nowej wiadomości przekazywany do okna pisania.
 struct Draft: Identifiable {
     let id = UUID()
     var to = ""
@@ -177,6 +177,7 @@ final class AppModel: ObservableObject {
     @Published var logVersion = 0
     var logRefreshScheduled = false
     var nextLogID = 0
+    let logFile = LogFile()
 
     var xara: ManagedProcess?
     var pat: ManagedProcess?
@@ -229,7 +230,9 @@ final class AppModel: ObservableObject {
 
     func addLog(_ source: String, _ text: String) {
         nextLogID += 1
-        log.append(LogLine(id: nextLogID, time: Date(), source: source, text: text))
+        let line = LogLine(id: nextLogID, time: Date(), source: source, text: text)
+        log.append(line)
+        logFile.append(format(line))
         if log.count > 20000 {
             log.removeFirst(log.count - 20000)
         }
@@ -243,6 +246,7 @@ final class AppModel: ObservableObject {
             try? await Task.sleep(nanoseconds: 100_000_000)
             guard let self else { return }
             self.logRefreshScheduled = false
+            self.logFile.flush()
             self.logVersion += 1
         }
     }
@@ -257,6 +261,7 @@ final class AppModel: ObservableObject {
 
     func clearLog() {
         log.removeAll()
+        logFile.clear()
         logVersion += 1
     }
 }

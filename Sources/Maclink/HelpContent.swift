@@ -165,7 +165,8 @@ enum HelpContent {
             .paragraph("Aktualizacja: pobierz nowy plik .dmg i przeciągnij Maclink do Aplikacji, zastępując starą wersję. Ustawienia, hasło i poczta zostają."),
         ]),
         HelpTopic(id: "diagnostics", icon: "stethoscope", title: "Log i diagnostyka", blocks: [
-            .paragraph("Zakładka Log pokazuje na bieżąco komunikaty aplikacji, radia (CAT), modemu i Pat. „Zapisz do pliku…” zapisuje cały log jako plik tekstowy, np. do zgłoszenia problemu. Na dole zakładki Modem widać SWR odczytany z radia podczas nadawania (jeśli radio i serwer CAT go podają)."),
+            .paragraph("Coś nie działa? Kliknij „Raport dla autora…” w zakładce Log albo w menu Pomoc, opisz problem, zapisz plik i kliknij „Wyślij…” (Mail, Wiadomości, AirDrop). Raport zawiera wersję programu, model Maca, znak, ustawienia aktywnego profilu, urządzenia audio i porty oraz log z tego i poprzedniego uruchomienia. Hasła i klucza API w nim nie ma, ale mogą być znaki stacji i tematy wiadomości. Maclink sam niczego nie wysyła."),
+            .paragraph("Zakładka Log pokazuje na bieżąco komunikaty aplikacji, radia (CAT), modemu i Pat. „Zapisz do pliku…” zapisuje sam log jako plik tekstowy. Na dole zakładki Modem widać SWR odczytany z radia podczas nadawania (jeśli radio i serwer CAT go podają)."),
             .paragraph("Po włączeniu w Ustawieniach diagnostyki każda sesja radiowa zapisuje w folderze ~/Maclink-sesje:"),
             .bullets([
                 "raport (.txt) z ustawieniami, podsumowaniem i pełnym dziennikiem,",
@@ -358,7 +359,8 @@ enum HelpContent {
             .paragraph("To update, download the new .dmg and drag Maclink to Applications, replacing the old version. Settings, password and mail stay."),
         ]),
         HelpTopic(id: "diagnostics", icon: "stethoscope", title: "Log and diagnostics", blocks: [
-            .paragraph("The Log tab shows live messages from the app, the radio (CAT), the modem and Pat. “Save to file…” saves the whole log as a text file, e.g. for a problem report. The bottom of the Modem tab shows the SWR read from the radio while transmitting (if the radio and CAT server report it)."),
+            .paragraph("Something does not work? Click “Report for the Author…” on the Log tab or in the Help menu, describe the problem, save the file and click “Send…” (Mail, Messages, AirDrop). The report contains the program version, the Mac model, your callsign, the active profile settings, audio devices and ports, and the log of this and the previous run. Your password and API key are not in it, but station callsigns and message subjects may be. Maclink sends nothing by itself."),
+            .paragraph("The Log tab shows live messages from the app, the radio (CAT), the modem and Pat. “Save to file…” saves just the log as a text file. The bottom of the Modem tab shows the SWR read from the radio while transmitting (if the radio and CAT server report it)."),
             .paragraph("With diagnostics enabled in Settings, every radio session saves to the ~/Maclink-sesje folder:"),
             .bullets([
                 "a report (.txt) with settings, a summary and the full log,",

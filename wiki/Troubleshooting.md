@@ -76,5 +76,9 @@ without ALC, try another gateway.
 **Ports 8310/8311 in use** — Maclink relays Pat ↔ modem there; close the
 program using them.
 
-**Reporting a problem** — enable Settings → Diagnostics, repeat, and attach the
-report from `~/Maclink-sesje` to an issue (remove private data).
+**Reporting a problem** — Log tab or Help menu → *Report for the Author…*:
+describe the problem, save the file and send it. It contains the settings of the
+active profile and the log of this and the previous run, without the password
+and API key; station callsigns and message subjects may be in it. For audio
+problems also enable Settings → Diagnostics, repeat, and add the files from
+`~/Maclink-sesje`. Issues on GitHub are public: remove private data first.

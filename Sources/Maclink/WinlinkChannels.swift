@@ -9,7 +9,6 @@ struct WinlinkChannel: Codable, Equatable {
     let frequency: Int
     /// Kod trybu Winlink (np. 50 = VARA, 54 = VARA 2750).
     let mode: Int
-    let hours: String
     let serviceCode: String
 
     enum CodingKeys: String, CodingKey {
@@ -17,7 +16,6 @@ struct WinlinkChannel: Codable, Equatable {
         case gridsquare = "Gridsquare"
         case frequency = "Frequency"
         case mode = "Mode"
-        case hours = "Hours"
         case serviceCode = "ServiceCode"
     }
 
@@ -123,11 +121,6 @@ struct WinlinkChannelList: Codable, Equatable {
         return (code, value(after: "ErrorMessage") ?? "")
     }
 
-    /// Czy wiadomość wygląda na odpowiedź z listą kanałów.
-    static func isChannelMessage(from: String, subject: String) -> Bool {
-        from.uppercased().hasPrefix("SERVICE") && subject.uppercased().hasPrefix("INQUIRY")
-    }
-
     /// Wiadomość od usługi Winlink (lista albo błąd); temat bywa samym identyfikatorem.
     static func isServiceMessage(from: String) -> Bool {
         from.uppercased().hasPrefix("SERVICE")
@@ -202,11 +195,6 @@ enum ChannelListRequest {
     static func resolvedKey(userEntered: String) -> String? {
         if isValidKey(userEntered) { return userEntered.trimmingCharacters(in: .whitespaces) }
         return builtInKey
-    }
-
-    /// Zgodność wstecz / do testów: zwraca podany klucz, gdy poprawny.
-    static func effectiveKey(_ configured: String) -> String? {
-        isValidKey(configured) ? configured.trimmingCharacters(in: .whitespaces) : nil
     }
 
     /// Zamawiamy tylko kanały VARA dla danego rodzaju łączności: krótsza odpowiedź

@@ -1,0 +1,54 @@
+name: Release
+
+# Uruchamiany tagiem v*, np. v1.9.2. Buduje .dmg (podpis ad hoc, bez notaryzacji)
+# i tworzy szkic wydania z obrazem dysku, opisem z CHANGELOG.md i źródłami komponentów
+# GPL/LGPL oraz Data2G (wymóg ich licencji, zob. THIRD-PARTY-NOTICES.md).
+# Triggered by a v* tag. Builds the .dmg and creates a draft release with the
+# changelog section and the source archives required by the bundled licenses.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: Rust for ION-HF
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Fortran for VOACAP, Qt and CMake for Data2G
+        run: brew install gcc qt cmake
+      - name: Version check
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          grep -q "^VERSION=\"$tag\"" build-app.sh || { echo "build-app.sh VERSION != $tag"; exit 1; }
+          grep -q "^## $tag " CHANGELOG.md || { echo "CHANGELOG.md has no section $tag"; exit 1; }
+      - name: Tests
+        run: swift test
+      - name: Build DMG
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+        run: ./build-dmg.sh
+      - name: Release notes and source archives
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          awk -v v="## $tag " 'index($0, v) == 1 {on=1; next} /^## / && on {exit} on' CHANGELOG.md > build/notes.md
+          printf '\n---\nmacOS 13+, Apple silicon. Not notarized: allow the app in System Settings → Privacy & Security → Open Anyway.\nBundled components and their licenses: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).\n' >> build/notes.md
+          src="$HOME/src"
+          git -C "$src/mercury" archive --format=tar.gz --prefix=mercury/ -o "$PWD/build/mercury-source.tar.gz" HEAD
+          git -C "$src/Data2G" archive --format=tar.gz --prefix=Data2G/ -o "$PWD/build/data2g-source.tar.gz" HEAD
+          cp "$src/hamlib-4.7.2.tar.gz" build/
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --title "Maclink $GITHUB_REF_NAME" \
+            --notes-file build/notes.md \
+            build/Maclink-*.dmg build/hamlib-4.7.2.tar.gz \
+            build/mercury-source.tar.gz build/data2g-source.tar.gz

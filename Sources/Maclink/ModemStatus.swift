@@ -5,9 +5,7 @@ struct ModemStatus: Equatable {
     var ptt = false
     var busy = false
     var connected = false
-    var linkState = "—"
     var lastSN: Double?
-    var lastHits: Int?
     var txFrames = 0
     var rxFrames = 0
 
@@ -18,12 +16,10 @@ struct ModemStatus: Equatable {
         if line.contains("< BUSY OFF") { busy = false; return }
         if line.contains("< DISCONNECTED") {
             connected = false
-            linkState = L("rozłączono")
             return
         }
         if line.contains("< CONNECTED") {
             connected = true
-            linkState = L("POŁĄCZONO")
             return
         }
 
@@ -32,15 +28,10 @@ struct ModemStatus: Equatable {
         // Format: "<czas> tx c26 f0 Calling" albo "<czas> rx c2 f0 hits 31 sn -8.5 end <czas> HeaderSent"
         if tokens[1] == "tx" {
             txFrames += 1
-            if let last = tokens.last { linkState = last }
         } else if tokens[1] == "rx" {
             rxFrames += 1
-            if let last = tokens.last { linkState = last }
             if let i = tokens.firstIndex(of: "sn"), i + 1 < tokens.count {
                 lastSN = Double(tokens[i + 1])
-            }
-            if let i = tokens.firstIndex(of: "hits"), i + 1 < tokens.count {
-                lastHits = Int(tokens[i + 1])
             }
         }
     }
